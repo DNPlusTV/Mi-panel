@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canal 5 DNPlus TV • Panel de Emisión</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- HLS.js para reproducción .m3u8 -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <!-- mpegts.js para reproducción de enlaces IPTV .ts en vivo -->
+    <script src="https://cdn.jsdelivr.net/npm/mpegts.js@latest/dist/mpegts.min.js"></script>
+    <!-- MQTT.js para sincronización en tiempo real con espectadores -->
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712;
+            color: #f8fafc;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.35);
+            border-radius: 9999px;
+        }
+        #monitorContainer.tv-expanded-fs {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            aspect-ratio: auto !important;
+            border-radius: 0 !important;
+            border: none !important;
+            z-index: 9999 !important;
+            background-color: #000000 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#030712] text-slate-100 overflow-x-hidden selection:bg-sky-500 selection:text-white">
+
+    <!-- Cabecera del Panel -->
+    <header class="sticky top-0 z-30 bg-[#07122b]/95 backdrop-blur-md border-b border-blue-900/70">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 p-1 flex items-center justify-center shrink-0">
+                    <img
+                        src="https://i.postimg.cc/LXRZWmVc/Picsart-26-11-16-18-48-31-391.jpg"
+                        alt="Logo Canal 5 DNPlus TV"
+                        onerror="this.onerror=null;this.src='https://placehold.co/80x80/0f172a/38bdf8?text=DN5';"
+                        class="w-full h-full object-contain rounded-lg"
+                    >
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-black text-white truncate">
+                        Panel Emisor • <span class="text-sky-400">Canal 5 DNPlus TV</span>
+                    </h1>
+                    <p id="mqttPanelStatus" class="text-[11px] text-amber-300 font-semibold truncate">
+                        Conectando con espectadores...
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a
+                    href="https://dnplustv.github.io/C5/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="px-2.5 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600 border border-purple-400/40 text-purple-200 hover:text-white text-xs font-extrabold flex items-center gap-1 transition"
+                >
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Studio C5</span>
+                </a>
+                <span id="viewerCountBadge" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>En Línea</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal del Panel -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Columna Izquierda: Monitor de Vista Previa -->
+        <section class="lg:col-span-6 flex flex-col gap-3">
+            <div id="monitorContainer" class="relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-sky-500/40 shadow-2xl flex items-center justify-center">
+                <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-slate-950/85 px-2.5 py-1 rounded-xl border border-white/10 pointer-events-none">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                    <span class="text-[10px] font-black text-white uppercase">MONITOR EMISOR</span>
+                </div>
+
+                <div id="panelNotice" class="hidden absolute top-3 right-3 z-20 bg-slate-950/90 border border-sky-500/40 text-sky-200 px-2.5 py-1 rounded-xl text-[10px] font-bold">
+                    <span id="panelNoticeText">Listo</span>
+                </div>
+
+                <video
+                    id="previewVideo"
+                    class="w-full h-full object-contain bg-black"
+                    autoplay
+                    playsinline
+                    preload="auto"
+                    controls
+                ></video>
+
+                <iframe
+                    id="previewWebFrame"
+                    class="hidden w-full h-full border-0 bg-black"
+                    allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                    allowfullscreen
+                ></iframe>
+
+                <button
+                    type="button"
+                    onclick="togglePanelFullscreen()"
+                    class="absolute bottom-3 right-3 z-20 h-9 px-2.5 rounded-xl bg-slate-950/85 hover:bg-sky-600 text-white border border-white/15 text-[11px] font-black flex items-center gap-1 cursor-pointer transition"
+                >
+                    <i id="panelFsIcon" class="fa-solid fa-expand"></i>
+                    <span>TV</span>
+                </button>
+            </div>
+
+            <!-- Barra de Canal en Vista Previa -->
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                    <p class="text-[10px] font-black text-sky-400 uppercase">Vista Previa del Panel</p>
+                    <p id="previewTitle" class="text-xs sm:text-sm font-black text-white truncate">Sin canal seleccionado</p>
+                </div>
+                <button
+                    type="button"
+                    onclick="emitMqttState(true)"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 shrink-0 cursor-pointer transition"
+                >
+                    <i class="fa-solid fa-tower-broadcast"></i>
+                    <span>Enviar a Espectadores</span>
+                </button>
+            </div>
+
+            <!-- Lista de Canales Guardados en el Panel -->
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-3.5 flex flex-col gap-2.5 shadow-xl">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check"></i> Canales Guardados (<span id="savedCountText">0</span>)
+                    </h2>
+                    <div class="flex items-center gap-1.5">
+                        <button
+                            type="button"
+                            onclick="downloadSavedAsM3u()"
+                            class="px-2.5 py-1 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 border border-emerald-500/40 text-emerald-300 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
+                        >
+                            <i class="fa-solid fa-file-arrow-down"></i>
+                            <span>Descargar .M3U</span>
+                        </button>
+                        <button
+                            type="button"
+                            onclick="clearAllSavedChannels()"
+                            class="px-2.5 py-1 rounded-xl bg-red-600/20 hover:bg-red-600 border border-red-500/40 text-red-300 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
+                        >
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Borrar Todos</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="savedChannelsList" class="flex flex-col gap-1.5 max-h-72 overflow-y-auto pr-1 custom-scroll"></div>
+            </div>
+        </section>
+
+        <!-- Columna Derecha: Formulario Rápido + Extractor IPTV -->
+        <section class="lg:col-span-6 flex flex-col gap-4">
+
+            <!-- Formulario Agregar Canal -->
+            <form onsubmit="addSingleChannel(event)" class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus-circle"></i> Agregar y Enviar al Catálogo
+                    </h2>
+                    <span class="text-[10px] text-slate-400">8 Categorías</span>
+                </div>
+
+                <!-- Selector de 8 Categorías -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <button type="button" onclick="setFormCategory('tv')" id="catBtn-tv" class="py-2 px-2 rounded-xl bg-sky-600 text-white text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-tv"></i>
+                        <span>TV en Vivo</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('peliculas')" id="catBtn-peliculas" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-film"></i>
+                        <span>Películas</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('deportes')" id="catBtn-deportes" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-futbol"></i>
+                        <span>Deportes</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('novelas')" id="catBtn-novelas" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-heart"></i>
+                        <span>Novelas</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('247')" id="catBtn-247" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-infinity"></i>
+                        <span>TV 24/7</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('musica')" id="catBtn-musica" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-music"></i>
+                        <span>Música</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('cultura')" id="catBtn-cultura" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-landmark"></i>
+                        <span>Cultura</span>
+                    </button>
+                    <button type="button" onclick="setFormCategory('animados')" id="catBtn-animados" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
+                        <i class="fa-solid fa-wand-sparkles"></i>
+                        <span>Animados</span>
+                    </button>
+                </div>
+
+                <input
+                    id="inputChannelTitle"
+                    type="text"
+                    required
+                    placeholder="Nombre del canal, música, cultura, animado o película"
+                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                >
+
+                <input
+                    id="inputChannelUrl"
+                    type="url"
+                    required
+                    placeholder="Enlace (.m3u8, /index.html/1, ?c=1.m3u8 o página web)"
+                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                >
+
+                <button
+                    type="submit"
+                    class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+                >
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Agregar y Enviar Directo a Espectadores</span>
+                </button>
+            </form>
+
+            <!-- Extractor / Selector de Lista IPTV M3U -->
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-xs font-black text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Agregar Lista IPTV / M3U
+                    </h2>
+                    <label class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer flex items-center gap-1 transition">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>Subir .M3U</span>
+                        <input type="file" accept=".m3u,.m3u8,.txt" onchange="handleM3uFileUpload(event)" class="hidden">
+                    </label>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    Los canales que agregues desde la lista IPTV irán directo a la categoría seleccionada arriba (<strong id="currentSelectedCatLabel" class="text-sky-300">TV en Vivo</strong>).
+                </p>
+
+                <textarea
+                    id="iptvRawInput"
+                    rows="3"
+                    placeholder="Pega aquí tu enlace https://.../lista.m3u o el texto #EXTM3U..."
+                    class="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl p-3 text-xs text-white placeholder-slate-500 outline-none resize-none"
+                ></textarea>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button
+                        type="button"
+                        onclick="extractM3uChannels()"
+                        class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                    >
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>Extraer y Elegir Uno a Uno</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="importAllIptvChannels()"
+                        class="bg-sky-600 hover:bg-sky-500 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                    >
+                        <i class="fa-solid fa-layer-group"></i>
+                        <span>Sumar Toda la Lista</span>
+                    </button>
+                </div>
+
+                <!-- Resultados Extraídos con Buscador -->
+                <div id="m3uExtractorBox" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-800">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-slate-300">
+                            Encontrados: <strong id="extractedTotalCount" class="text-amber-400">0</strong>
+                        </span>
+                        <button type="button" onclick="closeExtractorBox()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">
+                            Cerrar
+                        </button>
+                    </div>
+                    <input
+                        id="m3uSearchInput"
+                        type="text"
+                        oninput="renderExtractedM3uList()"
+                        placeholder="Buscar canal por nombre..."
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
+                    >
+                    <div id="extractedM3uList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1 custom-scroll"></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="bg-[#07122b] border-t border-blue-950 py-3 text-center text-xs text-slate-400">
+        &copy; 2026 Canal 5 DNPlus TV • Panel de Emisión
+    </footer>
+
+    <script>
+        const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v2';
+        const MQTT_BROKERS = [
+            'wss://broker.emqx.io:8084/mqtt',
+            'wss://broker.hivemq.com:8884/mqtt',
+            'wss://test.mosquitto.org:8081/mqtt'
+        ];
+        const MQTT_TOPICS = [
+            'dnplus/canal5/live',
+            'dnplus/canal5/playlist',
+            'dnplus/canal5/DNPLUS-CANAL5-OFICIAL',
+            'canal5-dnplus-senal-vivo'
+        ];
+
+        let channels = [];
+        let selectedCategory = 'tv';
+        let activePreviewIndex = 0;
+        let extractedItems = [];
+        let previewHls = null;
+        let previewMpegts = null;
+        let isPanelFs = false;
+        const mqttClients = [];
+        const previewVideo = document.getElementById('previewVideo');
+        const previewWebFrame = document.getElementById('previewWebFrame');
+        const monitorContainer = document.getElementById('monitorContainer');
+
+        const PANEL_CATS = {
+            tv: { label: 'TV en Vivo', icon: 'fa-tv', badge: 'bg-sky-600', activeBtn: 'bg-sky-600 text-white' },
+            peliculas: { label: 'Películas y Series', icon: 'fa-film', badge: 'bg-violet-600', activeBtn: 'bg-violet-600 text-white' },
+            deportes: { label: 'Deportes', icon: 'fa-futbol', badge: 'bg-emerald-600', activeBtn: 'bg-emerald-600 text-white' },
+            novelas: { label: 'Novelas', icon: 'fa-heart', badge: 'bg-rose-600', activeBtn: 'bg-rose-600 text-white' },
+            '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-amber-500 text-slate-950', activeBtn: 'bg-amber-500 text-slate-950' },
+            musica: { label: 'Música', icon: 'fa-music', badge: 'bg-fuchsia-600', activeBtn: 'bg-fuchsia-600 text-white' },
+            cultura: { label: 'Cultura', icon: 'fa-landmark', badge: 'bg-teal-600', activeBtn: 'bg-teal-600 text-white' },
+            animados: { label: 'Animados', icon: 'fa-wand-sparkles', badge: 'bg-orange-600', activeBtn: 'bg-orange-600 text-white' }
+        };
+
+        let noticeTimeout = null;
+
+        function showPanelNotice(msg, ms = 2000) {
+            const box = document.getElementById('panelNotice');
+            const text = document.getElementById('panelNoticeText');
+            if (!box || !text) return;
+            text.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(noticeTimeout);
+            if (ms > 0) {
+                noticeTimeout = setTimeout(() => box.classList.add('hidden'), ms);
+            }
+        }
+
+        function saveChannels() {
+            try {
+                localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(channels));
+            } catch (e) {}
+        }
+
+        function loadChannels() {
+            const backupKeys = [
+                PANEL_STORAGE_KEY,
+                'dnplus_viewer_saved_channels_v2',
+                'dnplus_panel_channels_v1',
+                'dnplus_viewer_saved_channels_v1',
+                'dnplus_saved_channels'
+            ];
+            for (let i = 0; i < backupKeys.length; i++) {
+                try {
+                    const raw = localStorage.getItem(backupKeys[i]);
+                    if (!raw) continue;
+                    const parsed = JSON.parse(raw);
+                    const list = Array.isArray(parsed) ? parsed : parsed?.channels;
+                    if (Array.isArray(list) && list.length > 0) {
+                        channels = list
+                            .filter((c) => c && c.url)
+                            .map((c) => ({
+                                title: String(c.title || 'Canal 5'),
+                                url: String(c.url).trim(),
+                                category: PANEL_CATS[c.category] ? c.category : 'tv'
+                            }));
+                        saveChannels();
+                        return;
+                    }
+                } catch (e) {}
+            }
+            try {
+                const liveSig = localStorage.getItem('dnplus_live_signal');
+                if (liveSig) {
+                    const sigObj = JSON.parse(liveSig);
+                    if (Array.isArray(sigObj?.channels) && sigObj.channels.length > 0) {
+                        channels = sigObj.channels.filter((c) => c && c.url);
+                        saveChannels();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function setFormCategory(catKey) {
+            if (!PANEL_CATS[catKey]) return;
+            selectedCategory = catKey;
+            const catLabelEl = document.getElementById('currentSelectedCatLabel');
+            if (catLabelEl) catLabelEl.textContent = PANEL_CATS[catKey].label;
+
+            Object.keys(PANEL_CATS).forEach((key) => {
+                const btn = document.getElementById(`catBtn-${key}`);
+                if (!btn) return;
+                const base = 'py-2 px-2 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition';
+                btn.className = key === catKey
+                    ? `${base} ${PANEL_CATS[key].activeBtn} shadow-lg`
+                    : `${base} bg-slate-900 hover:bg-slate-800 text-slate-300`;
+            });
+        }
+
+        function togglePanelFullscreen() {
+            if (!monitorContainer) return;
+            const icon = document.getElementById('panelFsIcon');
+            const isNative = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+            if (!isNative && !isPanelFs) {
+                if (monitorContainer.requestFullscreen) {
+                    monitorContainer.requestFullscreen().catch(() => {
+                        isPanelFs = true;
+                        monitorContainer.classList.add('tv-expanded-fs');
+                    });
+                } else {
+                    isPanelFs = true;
+                    monitorContainer.classList.add('tv-expanded-fs');
+                }
+                if (icon) icon.className = 'fa-solid fa-compress';
+            } else {
+                if (isNative && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                isPanelFs = false;
+                monitorContainer.classList.remove('tv-expanded-fs');
+                if (icon) icon.className = 'fa-solid fa-expand';
+            }
+        }
+
+        function parseShortCodeInfo(rawUrl) {
+            const clean = String(rawUrl || '').trim();
+            const queryMatch = clean.match(/^(https?:\/\/[^?#]+)\/?\?(?:c|id|ch)=([a-zA-Z0-9_-]+)(?:\.m3u8)?$/i);
+            if (queryMatch) {
+                return {
+                    baseRepo: queryMatch[1].replace(/\/index\.html$/i, '').replace(/\/$/, ''),
+                    code: queryMatch[2]
+                };
+            }
+            const pathMatch = clean.match(/^(https?:\/\/[^?#]+?\/C5)(?:\/index\.html)?\/(\d{1,4})\/?$/i);
+            if (pathMatch) {
+                return {
+                    baseRepo: pathMatch[1].replace(/\/$/, ''),
+                    code: pathMatch[2]
+                };
+            }
+            return null;
+        }
+
+        function isShortCodeLink(u) {
+            return Boolean(parseShortCodeInfo(u));
+        }
+
+        async function resolveShortCodeUrlIfNeeded(rawUrl) {
+            const clean = String(rawUrl || '').trim();
+            const info = parseShortCodeInfo(clean);
+            if (!info) return clean;
+
+            const { baseRepo, code } = info;
+
+            try {
+                const localMap = JSON.parse(localStorage.getItem('dnplus_studio_short_map_v1') || 'null');
+                if (localMap && localMap[code] && !isShortCodeLink(localMap[code])) {
+                    return String(localMap[code]).trim();
+                }
+            } catch (e) {}
+
+            const candidateUrls = [
+                `${baseRepo}/tv.json?t=${Date.now()}`,
+                `https://dnplustv.github.io/C5/tv.json?t=${Date.now()}`
+            ];
+
+            for (let i = 0; i < candidateUrls.length; i++) {
+                try {
+                    const res = await fetch(candidateUrls[i], { cache: 'no-store' });
+                    if (res.ok) {
+                        const remoteMap = await res.json();
+                        if (remoteMap && remoteMap[code]) {
+                            const resolved = String(remoteMap[code]).trim();
+                            if (resolved && !isShortCodeLink(resolved)) return resolved;
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            return clean;
+        }
+
+        async function playPreviewAt(idx) {
+            if (!channels.length) return;
+            activePreviewIndex = ((idx % channels.length) + channels.length) % channels.length;
+            const item = channels[activePreviewIndex];
+            const titleEl = document.getElementById('previewTitle');
+            if (titleEl) titleEl.textContent = item.title;
+
+            if (previewHls) {
+                try { previewHls.destroy(); } catch (e) {}
+                previewHls = null;
+            }
+            if (previewMpegts) {
+                try {
+                    previewMpegts.pause();
+                    previewMpegts.unload();
+                    previewMpegts.detachMediaElement();
+                    previewMpegts.destroy();
+                } catch (e) {}
+                previewMpegts = null;
+            }
+
+            const originalUrl = String(item.url || '').trim();
+            const resolvedUrl = await resolveShortCodeUrlIfNeeded(originalUrl);
+            const cleanUrl = resolvedUrl;
+            const isShortLanding = isShortCodeLink(cleanUrl);
+            const isHls = !isShortLanding && (/\.m3u8(\?|$)/i.test(cleanUrl) || /\/hls\/|playlist\.m3u8|chunklist/i.test(cleanUrl));
+            const isTs = !isHls && !isShortLanding && (/\.ts(\?|$)/i.test(cleanUrl) || /\/live\/.*\/\d+$/i.test(cleanUrl));
+            const isVideoFile = /\.(mp4|mpg|mpeg|webm|ogg|m4v|mov)(\?|$)/i.test(cleanUrl);
+
+            if (isShortLanding) {
+                showPanelNotice('Código no encontrado en tv.json', 2500);
+            }
+
+            if (!isTs && !isHls && !isVideoFile) {
+                if (previewVideo) {
+                    previewVideo.pause();
+                    previewVideo.removeAttribute('src');
+                    previewVideo.classList.add('hidden');
+                }
+                if (previewWebFrame) {
+                    const ytMatch = cleanUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{6,})/);
+                    previewWebFrame.src = ytMatch ? `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` : cleanUrl;
+                    previewWebFrame.classList.remove('hidden');
+                }
+                renderSavedChannelsList();
+                return;
+            }
+
+            if (previewWebFrame) {
+                previewWebFrame.src = 'about:blank';
+                previewWebFrame.classList.add('hidden');
+            }
+
+            if (previewVideo) {
+                previewVideo.classList.remove('hidden');
+                previewVideo.pause();
+                previewVideo.removeAttribute('src');
+                previewVideo.load();
+
+                if (isTs && typeof mpegts !== 'undefined' && mpegts.getFeatureList().mseLivePlayback) {
+                    previewMpegts = mpegts.createPlayer({
+                        type: 'mpegts',
+                        isLive: true,
+                        url: cleanUrl
+                    }, {
+                        enableWorker: false,
+                        enableStashBuffer: false,
+                        stashInitialSize: 128,
+                        liveBufferLatencyChasing: true
+                    });
+                    previewMpegts.attachMediaElement(previewVideo);
+                    previewMpegts.load();
+                    previewVideo.play().catch(() => {});
+                } else if (isHls && typeof Hls !== 'undefined' && Hls.isSupported()) {
+                    previewHls = new Hls({ enableWorker: false });
+                    previewHls.loadSource(cleanUrl);
+                    previewHls.attachMedia(previewVideo);
+                    previewHls.on(Hls.Events.MANIFEST_PARSED, () => {
+                        previewVideo.play().catch(() => {});
+                    });
+                } else {
+                    previewVideo.src = cleanUrl;
+                    previewVideo.load();
+                    previewVideo.play().catch(() => {});
+                }
+            }
+
+            renderSavedChannelsList();
+        }
+
+        function renderSavedChannelsList() {
+            const container = document.getElementById('savedChannelsList');
+            const countText = document.getElementById('savedCountText');
+            if (countText) countText.textContent = String(channels.length);
+            if (!container) return;
+
+            if (!channels.length) {
+                container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No hay canales guardados todavía.</p>';
+                return;
+            }
+
+            container.innerHTML = '';
+            channels.forEach((ch, idx) => {
+                const meta = PANEL_CATS[ch.category] || PANEL_CATS.tv;
+                const isSelected = idx === activePreviewIndex;
+                const row = document.createElement('div');
+                row.className = `p-2 rounded-xl border flex items-center justify-between gap-2 ${
+                    isSelected ? 'bg-sky-600/20 border-sky-400' : 'bg-slate-950/80 border-slate-800'
+                }`;
+                row.innerHTML = `
+                    <button type="button" onclick="playPreviewAt(${idx})" class="min-w-0 flex-1 text-left flex items-center gap-2 cursor-pointer">
+                        <span class="px-1.5 py-0.5 rounded ${meta.badge} text-white text-[9px] font-black uppercase shrink-0">${meta.label}</span>
+                        <span class="text-xs font-bold text-white truncate">${ch.title}</span>
+                    </button>
+                    <button type="button" onclick="deleteSavedChannel(${idx})" class="w-7 h-7 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition" title="Borrar">
+                        <i class="fa-solid fa-trash text-[11px]"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        async function addSingleChannel(ev) {
+            ev.preventDefault();
+            const titleEl = document.getElementById('inputChannelTitle');
+            const urlEl = document.getElementById('inputChannelUrl');
+            const title = String(titleEl?.value || '').trim();
+            const rawInputUrl = String(urlEl?.value || '').trim();
+            if (!title || !rawInputUrl) return;
+
+            const resolvedUrl = await resolveShortCodeUrlIfNeeded(rawInputUrl);
+            channels.unshift({ title, url: resolvedUrl, category: selectedCategory });
+            saveChannels();
+            if (titleEl) titleEl.value = '';
+            if (urlEl) urlEl.value = '';
+            playPreviewAt(0);
+            emitMqttState(true);
+            showPanelNotice('Canal agregado y enviado en vivo', 2200);
+        }
+
+        function deleteSavedChannel(idx) {
+            channels.splice(idx, 1);
+            saveChannels();
+            if (activePreviewIndex >= channels.length) activePreviewIndex = Math.max(0, channels.length - 1);
+            renderSavedChannelsList();
+            emitMqttState(false);
+        }
+
+        function downloadSavedAsM3u() {
+            if (!channels.length) {
+                showPanelNotice('Agrega al menos un canal para descargar .M3U', 2200);
+                return;
+            }
+            const lines = ['#EXTM3U'];
+            channels.forEach((ch) => {
+                const meta = PANEL_CATS[ch.category] || PANEL_CATS.tv;
+                const safeTitle = String(ch.title || 'Canal 5').replace(/[\r\n,]+/g, ' ').trim();
+                const safeGroup = String(meta.label || 'TV en Vivo').replace(/"/g, '');
+                lines.push(`#EXTINF:-1 tvg-name="${safeTitle}" group-title="${safeGroup}",${safeTitle}`);
+                lines.push(String(ch.url || '').trim());
+            });
+            const blob = new Blob([lines.join('\n') + '\n'], { type: 'audio/x-mpegurl;charset=utf-8' });
+            const downloadUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = 'dnplus-canal5.m3u';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(downloadUrl), 1500);
+            showPanelNotice('Archivo dnplus-canal5.m3u descargado', 2200);
+        }
+
+        function clearAllSavedChannels() {
+            channels = [];
+            saveChannels();
+            renderSavedChannelsList();
+            const payload = JSON.stringify({ action: 'clear_all', timestamp: Date.now() });
+            try { localStorage.setItem('dnplus_live_signal', payload); } catch (e) {}
+            mqttClients.forEach((c) => {
+                if (c && c.connected) {
+                    MQTT_TOPICS.forEach((t) => c.publish(t, payload, { retain: true }));
+                }
+            });
+            showPanelNotice('Lista borrada en panel y espectadores', 2200);
+        }
+
+        function parseM3uText(text) {
+            const lines = String(text || '').split(/\r?\n/);
+            const results = [];
+            let pendingTitle = '';
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                if (line.startsWith('#EXTINF')) {
+                    const commaIdx = line.lastIndexOf(',');
+                    pendingTitle = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : '';
+                } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
+                    results.push({
+                        title: pendingTitle || `Canal ${results.length + 1}`,
+                        url: line
+                    });
+                    pendingTitle = '';
+                }
+            }
+            return results;
+        }
+
+        async function fetchM3uWithCorsFallback(targetUrl) {
+            const proxies = [
+                { url: targetUrl, json: false },
+                { url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, json: true },
+                { url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, json: false },
+                { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, json: false },
+                { url: `https://thingproxy.freeboard.io/fetch/${targetUrl}`, json: false },
+                { url: `https://api.cors.lol/?url=${encodeURIComponent(targetUrl)}`, json: false }
+            ];
+
+            for (let i = 0; i < proxies.length; i++) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 7000);
+                    const res = await fetch(proxies[i].url, { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (!res.ok) continue;
+
+                    let txt = '';
+                    if (proxies[i].json) {
+                        const data = await res.json();
+                        txt = String(data?.contents || '');
+                    } else {
+                        txt = await res.text();
+                    }
+
+                    const trimmed = txt.trim();
+                    const isHtmlPage = /^<!doctype html|^<html/i.test(trimmed);
+                    if (!isHtmlPage && trimmed && (trimmed.includes('#EXTM3U') || trimmed.includes('#EXTINF'))) {
+                        return trimmed;
+                    }
+                } catch (err) {}
+            }
+            throw new Error('BLOCKED_BY_CLOUDFLARE');
+        }
+
+        async function resolveM3uInput() {
+            const raw = String(document.getElementById('iptvRawInput')?.value || '').trim();
+            if (!raw) return [];
+            if (/^https?:\/\//i.test(raw) && !raw.includes('\n')) {
+                showPanelNotice('Conectando con el servidor M3U...', 4000);
+                try {
+                    const txt = await fetchM3uWithCorsFallback(raw);
+                    return parseM3uText(txt);
+                } catch (err) {
+                    const box = document.getElementById('m3uExtractorBox');
+                    const listEl = document.getElementById('extractedM3uList');
+                    const countEl = document.getElementById('extractedTotalCount');
+                    if (countEl) countEl.textContent = 'Bloqueado por servidor';
+                    if (box) box.classList.remove('hidden');
+                    if (listEl) {
+                        listEl.innerHTML = `
+                            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 flex flex-col gap-2">
+                                <p class="font-bold">Este servidor bloquea la lectura automática desde la web.</p>
+                                <p class="text-[11px] text-slate-300">1. Toca el botón verde para descargar el archivo <strong>.m3u</strong> a tu dispositivo.<br>2. Luego tócalo en <strong>"Subir .M3U"</strong> arriba a la derecha.</p>
+                                <a href="${raw}" target="_blank" rel="noopener noreferrer" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-center flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-download"></i>
+                                    <span>Descargar Archivo .M3U Directo</span>
+                                </a>
+                            </div>
+                        `;
+                    }
+                    throw err;
+                }
+            }
+            return parseM3uText(raw);
+        }
+
+        function handleM3uFileUpload(ev) {
+            const file = ev.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const input = document.getElementById('iptvRawInput');
+                if (input) input.value = String(reader.result || '');
+                extractM3uChannels();
+            };
+            reader.readAsText(file);
+        }
+
+        async function extractM3uChannels() {
+            try {
+                extractedItems = await resolveM3uInput();
+                const box = document.getElementById('m3uExtractorBox');
+                const countEl = document.getElementById('extractedTotalCount');
+                if (countEl) countEl.textContent = String(extractedItems.length);
+                if (box) box.classList.remove('hidden');
+                renderExtractedM3uList();
+            } catch (e) {
+                showPanelNotice('No se pudo leer la lista M3U', 2400);
+            }
+        }
+
+        function closeExtractorBox() {
+            const box = document.getElementById('m3uExtractorBox');
+            if (box) box.classList.add('hidden');
+        }
+
+        function renderExtractedM3uList() {
+            const listEl = document.getElementById('extractedM3uList');
+            const query = String(document.getElementById('m3uSearchInput')?.value || '').toLowerCase();
+            if (!listEl) return;
+            listEl.innerHTML = '';
+
+            extractedItems
+                .filter((item) => !query || item.title.toLowerCase().includes(query))
+                .slice(0, 120)
+                .forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'p-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2';
+                    row.innerHTML = `
+                        <span class="text-xs text-slate-200 font-semibold truncate">${item.title}</span>
+                        <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black shrink-0 cursor-pointer">
+                            + Agregar
+                        </button>
+                    `;
+                    row.querySelector('button').onclick = () => {
+                        channels.unshift({ title: item.title, url: item.url, category: selectedCategory });
+                        saveChannels();
+                        playPreviewAt(0);
+                        emitMqttState(true);
+                        showPanelNotice(`Agregado: ${item.title}`, 1800);
+                    };
+                    listEl.appendChild(row);
+                });
+        }
+
+        async function importAllIptvChannels() {
+            try {
+                const items = await resolveM3uInput();
+                if (!items.length) return;
+                const mapped = items.map((it) => ({ title: it.title, url: it.url, category: selectedCategory }));
+                channels = [...mapped, ...channels];
+                saveChannels();
+                playPreviewAt(0);
+                emitMqttState(true);
+                showPanelNotice(`${mapped.length} canales agregados`, 2200);
+            } catch (e) {
+                showPanelNotice('Error al importar lista M3U', 2400);
+            }
+        }
+
+        function emitMqttState(forceAlert = false) {
+            const activeItem = channels[activePreviewIndex] || channels[0] || null;
+            const payloadObj = {
+                url: activeItem ? activeItem.url : '',
+                title: activeItem ? activeItem.title : 'Canal 5',
+                channels,
+                timestamp: Date.now()
+            };
+            const payload = JSON.stringify(payloadObj);
+            try { localStorage.setItem('dnplus_live_signal', payload); } catch (e) {}
+
+            mqttClients.forEach((c) => {
+                if (c && c.connected) {
+                    MQTT_TOPICS.forEach((t) => c.publish(t, payload, { retain: true }));
+                }
+            });
+            if (forceAlert) {
+                showPanelNotice('Señal enviada a todos los espectadores', 2000);
+            }
+        }
+
+        function initPanelMqtt() {
+            if (typeof mqtt === 'undefined') return;
+            const statusEl = document.getElementById('mqttPanelStatus');
+            MQTT_BROKERS.forEach((brokerUrl) => {
+                try {
+                    const client = mqtt.connect(brokerUrl, {
+                        clientId: 'dnplus_panel_' + Math.random().toString(16).slice(2, 10),
+                        clean: true,
+                        connectTimeout: 8000,
+                        reconnectPeriod: 4000
+                    });
+                    client.on('connect', () => {
+                        if (statusEl) {
+                            statusEl.textContent = 'Conectado en Vivo • Listo para Emitir';
+                            statusEl.className = 'text-[11px] text-emerald-400 font-semibold truncate';
+                        }
+                        client.subscribe('dnplus/canal5/sync_request');
+                    });
+                    client.on('message', (topic) => {
+                        if (topic === 'dnplus/canal5/sync_request' && channels.length > 0) {
+                            emitMqttState(false);
+                        }
+                    });
+                    mqttClients.push(client);
+                } catch (e) {}
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadChannels();
+            setFormCategory('tv');
+            renderSavedChannelsList();
+            if (channels.length > 0) {
+                playPreviewAt(0);
+            }
+            initPanelMqtt();
+        });
+    </script>
+</body>
+</html>
