@@ -487,6 +487,55 @@
             }
         }
 
+        async function hydrateFromLegacyPanelUrl() {
+            const legacyCandidates = [
+                'https://tutv-xd.github.io/Panel-DNPlus-TV-/dnplus-canal5.m3u',
+                'https://tutv-xd.github.io/Panel-DNPlus-TV-/canales.m3u',
+                'https://tutv-xd.github.io/Panel-DNPlus-TV-/tv.json'
+            ];
+            for (let i = 0; i < legacyCandidates.length; i++) {
+                try {
+                    const res = await fetch(`${legacyCandidates[i]}?t=${Date.now()}`, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const txt = await res.text();
+                    const trimmed = txt.trim();
+                    if (!trimmed) continue;
+
+                    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+                        const parsed = JSON.parse(trimmed);
+                        const list = Array.isArray(parsed)
+                            ? parsed
+                            : (Array.isArray(parsed?.channels) ? parsed.channels : []);
+                        const valid = list.filter((c) => c && c.url).map((c) => ({
+                            title: String(c.title || 'Canal 5'),
+                            url: String(c.url).trim(),
+                            category: PANEL_CATS[c.category] ? c.category : 'tv'
+                        }));
+                        if (valid.length > 0) {
+                            channels = valid;
+                            saveChannels();
+                            renderSavedChannelsList();
+                            playPreviewAt(0);
+                            return;
+                        }
+                    } else if (trimmed.includes('#EXTM3U') || trimmed.includes('#EXTINF')) {
+                        const parsedM3u = parseM3uText(trimmed);
+                        if (parsedM3u.length > 0) {
+                            channels = parsedM3u.map((it) => ({
+                                title: it.title,
+                                url: it.url,
+                                category: 'tv'
+                            }));
+                            saveChannels();
+                            renderSavedChannelsList();
+                            playPreviewAt(0);
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+        }
+
         function parseShortCodeInfo(rawUrl) {
             const clean = String(rawUrl || '').trim();
             const queryMatch = clean.match(/^(https?:\/\/[^?#]+)\/?\?(?:c|id|ch)=([a-zA-Z0-9_-]+)(?:\.m3u8)?$/i);
@@ -952,6 +1001,7 @@
                 playPreviewAt(0);
             }
             initPanelMqtt();
+            hydrateFromLegacyPanelUrl();
         });
     </script>
 </body>
