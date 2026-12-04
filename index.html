@@ -33,14 +33,6 @@
             background: rgba(56, 189, 248, 0.35);
             border-radius: 9999px;
         }
-        .neon-cta-btn {
-            background: linear-gradient(90deg, #9333ea 0%, #c026d3 50%, #ec4899 100%);
-            box-shadow: 0 10px 28px rgba(217, 70, 239, 0.35);
-        }
-        .neon-cta-btn:hover {
-            background: linear-gradient(90deg, #a855f7 0%, #d946ef 50%, #f43f5e 100%);
-            box-shadow: 0 12px 34px rgba(236, 72, 153, 0.48);
-        }
         #monitorContainer.tv-expanded-fs {
             position: fixed !important;
             inset: 0 !important;
@@ -72,7 +64,7 @@
                     <h1 class="text-sm sm:text-base font-black text-white truncate">
                         Panel Emisor • <span class="text-sky-400">Canal 5 DNPlus TV</span>
                     </h1>
-                    <p id="mqttPanelStatus" class="text-[11px] text-white font-semibold truncate">
+                    <p id="mqttPanelStatus" class="text-[11px] text-amber-300 font-semibold truncate">
                         Conectando con espectadores...
                     </p>
                 </div>
@@ -80,13 +72,13 @@
 
             <div class="flex items-center gap-2">
                 <a
-                    href="https://dnplustv.github.io/megapro-336/"
+                    href="https://dnplustv.github.io/C5/"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="px-2.5 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600 border border-purple-400/40 text-purple-200 hover:text-white text-xs font-extrabold flex items-center gap-1 transition"
                 >
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Studio IPTV</span>
+                    <span>Studio C5</span>
                 </a>
                 <span id="viewerCountBadge" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
@@ -295,8 +287,8 @@
             <!-- Extractor / Selector de Lista IPTV M3U -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
                 <div class="flex items-center justify-between gap-2">
-                    <h2 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Agregar Lista IPTV / M3U
+                    <h2 class="text-xs font-black text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Agregar Lista IPTV / M3U
                     </h2>
                     <label class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer flex items-center gap-1 transition">
                         <i class="fa-solid fa-file-arrow-up"></i>
@@ -319,7 +311,7 @@
                     <button
                         type="button"
                         onclick="extractM3uChannels()"
-                        class="neon-cta-btn text-white font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
+                        class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-pointer transition"
                     >
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <span>Extraer y Elegir Uno a Uno</span>
@@ -338,7 +330,7 @@
                 <div id="m3uExtractorBox" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-800">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-bold text-slate-300">
-                            Encontrados: <strong id="extractedTotalCount" class="text-white">0</strong>
+                            Encontrados: <strong id="extractedTotalCount" class="text-amber-400">0</strong>
                         </span>
                         <button type="button" onclick="closeExtractorBox()" class="text-[11px] text-slate-400 hover:text-white cursor-pointer">
                             Cerrar
@@ -394,29 +386,11 @@
             peliculas: { label: 'Películas y Series', icon: 'fa-film', badge: 'bg-violet-600', activeBtn: 'bg-violet-600 text-white' },
             deportes: { label: 'Deportes', icon: 'fa-futbol', badge: 'bg-emerald-600', activeBtn: 'bg-emerald-600 text-white' },
             novelas: { label: 'Novelas', icon: 'fa-heart', badge: 'bg-rose-600', activeBtn: 'bg-rose-600 text-white' },
-            '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-fuchsia-600 text-white', activeBtn: 'bg-fuchsia-600 text-white' },
+            '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-amber-500 text-slate-950', activeBtn: 'bg-amber-500 text-slate-950' },
             musica: { label: 'Música', icon: 'fa-music', badge: 'bg-fuchsia-600', activeBtn: 'bg-fuchsia-600 text-white' },
             cultura: { label: 'Cultura', icon: 'fa-landmark', badge: 'bg-teal-600', activeBtn: 'bg-teal-600 text-white' },
             animados: { label: 'Animados', icon: 'fa-wand-sparkles', badge: 'bg-orange-600', activeBtn: 'bg-orange-600 text-white' }
         };
-
-        const DEFAULT_PANEL_CHANNELS = [
-            {
-                title: 'Unicanal PY HD',
-                url: 'https://tv.mitvparaguay.com/live/unicanal/playlist.m3u8',
-                category: 'tv'
-            },
-            {
-                title: 'Trece PY HD',
-                url: 'https://tv.mitvparaguay.com/live/trece/playlist.m3u8',
-                category: 'tv'
-            },
-            {
-                title: 'Canal 5 DNPlus Demo',
-                url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
-                category: '247'
-            }
-        ];
 
         let noticeTimeout = null;
 
@@ -472,13 +446,9 @@
                     if (Array.isArray(sigObj?.channels) && sigObj.channels.length > 0) {
                         channels = sigObj.channels.filter((c) => c && c.url);
                         saveChannels();
-                        return;
                     }
                 }
             } catch (e) {}
-
-            channels = DEFAULT_PANEL_CHANNELS.map((c) => ({ ...c }));
-            saveChannels();
         }
 
         function setFormCategory(catKey) {
@@ -520,55 +490,6 @@
                 isPanelFs = false;
                 monitorContainer.classList.remove('tv-expanded-fs');
                 if (icon) icon.className = 'fa-solid fa-expand';
-            }
-        }
-
-        async function hydrateFromLegacyPanelUrl() {
-            const legacyCandidates = [
-                'https://tutv-xd.github.io/Panel-DNPlus-TV-/dnplus-canal5.m3u',
-                'https://tutv-xd.github.io/Panel-DNPlus-TV-/canales.m3u',
-                'https://tutv-xd.github.io/Panel-DNPlus-TV-/tv.json'
-            ];
-            for (let i = 0; i < legacyCandidates.length; i++) {
-                try {
-                    const res = await fetch(`${legacyCandidates[i]}?t=${Date.now()}`, { cache: 'no-store' });
-                    if (!res.ok) continue;
-                    const txt = await res.text();
-                    const trimmed = txt.trim();
-                    if (!trimmed) continue;
-
-                    if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-                        const parsed = JSON.parse(trimmed);
-                        const list = Array.isArray(parsed)
-                            ? parsed
-                            : (Array.isArray(parsed?.channels) ? parsed.channels : []);
-                        const valid = list.filter((c) => c && c.url).map((c) => ({
-                            title: String(c.title || 'Canal 5'),
-                            url: String(c.url).trim(),
-                            category: PANEL_CATS[c.category] ? c.category : 'tv'
-                        }));
-                        if (valid.length > 0) {
-                            channels = valid;
-                            saveChannels();
-                            renderSavedChannelsList();
-                            playPreviewAt(0);
-                            return;
-                        }
-                    } else if (trimmed.includes('#EXTM3U') || trimmed.includes('#EXTINF')) {
-                        const parsedM3u = parseM3uText(trimmed);
-                        if (parsedM3u.length > 0) {
-                            channels = parsedM3u.map((it) => ({
-                                title: it.title,
-                                url: it.url,
-                                category: 'tv'
-                            }));
-                            saveChannels();
-                            renderSavedChannelsList();
-                            playPreviewAt(0);
-                            return;
-                        }
-                    }
-                } catch (e) {}
             }
         }
 
@@ -745,12 +666,138 @@
                         <span class="px-1.5 py-0.5 rounded ${meta.badge} text-white text-[9px] font-black uppercase shrink-0">${meta.label}</span>
                         <span class="text-xs font-bold text-white truncate">${ch.title}</span>
                     </button>
+                    <button type="button" onclick="recoverChannelStream(${idx})" class="w-7 h-7 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 flex items-center justify-center shrink-0 cursor-pointer transition" title="Reparar / Recuperar URL sin expiración o 404">
+                        <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i>
+                    </button>
                     <button type="button" onclick="deleteSavedChannel(${idx})" class="w-7 h-7 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition" title="Borrar">
                         <i class="fa-solid fa-trash text-[11px]"></i>
                     </button>
                 `;
                 container.appendChild(row);
             });
+        }
+
+        function stripUrlExpirationParams(rawUrl) {
+            try {
+                const u = new URL(String(rawUrl || '').trim());
+                const expKeys = ['token', 'uid', 'exp', 'expires', 'wmsAuthSign', 'hdnts', 'auth', 'sig', 'signature', 'hash', 'key', 't', 'ts'];
+                expKeys.forEach((k) => u.searchParams.delete(k));
+                return u.toString();
+            } catch (e) {
+                return String(rawUrl || '').split('?')[0].trim();
+            }
+        }
+
+        function buildServerVariantCandidates(rawUrl) {
+            const cleanNoExp = stripUrlExpirationParams(rawUrl);
+            const candidates = [cleanNoExp];
+            const baseDir = cleanNoExp.replace(/\/[^/]*$/, '');
+            const parentDir = baseDir.replace(/\/[^/]*$/, '');
+
+            if (/^https?:\/\//i.test(baseDir)) {
+                candidates.push(`${baseDir}/playlist.m3u8`);
+                candidates.push(`${baseDir}/main.m3u8`);
+                candidates.push(`${baseDir}/index.m3u8`);
+                candidates.push(`${baseDir}/master.m3u8`);
+            }
+            if (/^https?:\/\//i.test(parentDir) && parentDir !== baseDir) {
+                candidates.push(`${parentDir}/main.m3u8`);
+                candidates.push(`${parentDir}/playlist.m3u8`);
+                candidates.push(`${parentDir}/index.m3u8`);
+            }
+            return Array.from(new Set(candidates.filter((u) => /^https?:\/\//i.test(u))));
+        }
+
+        async function checkFastStreamHealth(testUrl, timeoutMs = 4200) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            try {
+                const startedAt = performance.now();
+                const res = await fetch(testUrl, { signal: ctrl.signal, cache: 'no-store' });
+                clearTimeout(timer);
+                if (!res.ok) return { ok: false, status: res.status, ms: 99999 };
+                const txt = await res.text();
+                const elapsed = Math.round(performance.now() - startedAt);
+                const validHls = txt.includes('#EXTM3U') || txt.includes('#EXT-X-') || res.status === 200;
+                return { ok: validHls, status: res.status, ms: elapsed };
+            } catch (e) {
+                clearTimeout(timer);
+                return { ok: false, status: 0, ms: 99999 };
+            }
+        }
+
+        async function findBackupStreamByTitle(channelTitle) {
+            const cleanName = String(channelTitle || '')
+                .replace(/\b(hd|fhd|sd|4k|py|ar|mx|es|tv|en vivo|24\/7|nv)\b/gi, '')
+                .replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s]/g, ' ')
+                .trim()
+                .toLowerCase();
+            if (cleanName.length < 3) return '';
+
+            const repos = [
+                'https://iptv-org.github.io/iptv/countries/py.m3u',
+                'https://iptv-org.github.io/iptv/countries/ar.m3u',
+                'https://iptv-org.github.io/iptv/languages/spa.m3u'
+            ];
+
+            for (let r = 0; r < repos.length; r++) {
+                try {
+                    const res = await fetch(repos[r], { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const txt = await res.text();
+                    const lines = txt.split(/\r?\n/);
+                    let pendingTitle = '';
+                    for (let i = 0; i < lines.length; i++) {
+                        const l = lines[i].trim();
+                        if (l.startsWith('#EXTINF')) {
+                            const comma = l.lastIndexOf(',');
+                            pendingTitle = comma >= 0 ? l.slice(comma + 1).trim() : '';
+                        } else if (!l.startsWith('#') && /^https?:\/\//i.test(l)) {
+                            if (pendingTitle.toLowerCase().includes(cleanName)) {
+                                const check = await checkFastStreamHealth(l, 3800);
+                                if (check.ok) return l;
+                            }
+                            pendingTitle = '';
+                        }
+                    }
+                } catch (e) {}
+            }
+            return '';
+        }
+
+        async function recoverChannelStream(idx) {
+            const target = channels[idx];
+            if (!target) return;
+            showPanelNotice(`Analizando "${target.title}" (expiración / 404 / velocidad)...`, 0);
+
+            const candidates = buildServerVariantCandidates(target.url);
+            let bestUrl = '';
+            let bestSpeed = 99999;
+
+            for (let i = 0; i < candidates.length; i++) {
+                const probe = await checkFastStreamHealth(candidates[i], 4000);
+                if (probe.ok && probe.ms < bestSpeed) {
+                    bestSpeed = probe.ms;
+                    bestUrl = candidates[i];
+                }
+            }
+
+            if (!bestUrl) {
+                showPanelNotice(`Error 404/caído en servidor. Buscando respaldo para "${target.title}"...`, 0);
+                bestUrl = await findBackupStreamByTitle(target.title);
+            }
+
+            if (!bestUrl) {
+                showPanelNotice(`No se encontró señal activa para "${target.title}"`, 3000);
+                return;
+            }
+
+            channels[idx] = { ...target, url: bestUrl };
+            saveChannels();
+            renderSavedChannelsList();
+            playPreviewAt(idx);
+            emitMqttState(true);
+            showPanelNotice(`Recuperado sin expiración (${bestSpeed < 99999 ? bestSpeed + 'ms' : 'Respaldo'}): ${target.title}`, 3200);
         }
 
         async function addSingleChannel(ev) {
@@ -967,7 +1014,6 @@
                 playPreviewAt(0);
             }
             initPanelMqtt();
-            hydrateFromLegacyPanelUrl();
         });
     </script>
 </body>
