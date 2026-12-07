@@ -143,11 +143,11 @@
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <button
                             type="button"
-                            onclick="restoreDefaultCatalog()"
-                            class="px-2.5 py-1 rounded-xl bg-sky-600/20 hover:bg-sky-600 border border-sky-500/40 text-sky-300 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
+                            onclick="loadFullBundleToCatalog()"
+                            class="px-2.5 py-1 rounded-xl bg-violet-600/25 hover:bg-violet-600 border border-violet-400/40 text-violet-200 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
                         >
-                            <i class="fa-solid fa-rotate-left"></i>
-                            <span>Cargar Base ES + MP4</span>
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>Cargar Paquete Completo</span>
                         </button>
                         <button
                             type="button"
@@ -262,21 +262,21 @@
                 </button>
             </form>
 
-            <!-- Catálogo Listo de Películas MP4 en Español y Canales Estables -->
+            <!-- Catálogo Listo: Películas MP4 Español, 24/7, Novelas, Deportes y TV en Vivo -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-xs font-black text-violet-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-film"></i> Películas MP4 Español y Canales Listos para Enviar
+                        <i class="fa-solid fa-film"></i> Películas MP4 Español y Canales Listos
                     </h2>
                     <button
                         type="button"
-                        onclick="sendAllReadyMoviesToTv()"
+                        onclick="sendAllBundleToTv()"
                         class="px-2.5 py-1 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-black cursor-pointer transition"
                     >
-                        Enviar Películas MP4 a DNPlus TV
+                        Enviar Todo a DNPlus TV
                     </button>
                 </div>
-                <div id="readySpanishMediaList" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1 custom-scroll"></div>
+                <div id="readySpanishMediaList" class="flex flex-col gap-1.5 max-h-56 overflow-y-auto pr-1 custom-scroll"></div>
             </div>
 
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
@@ -308,13 +308,20 @@
                 </button>
             </div>
 
-            <!-- Extractor / Selector de Lista IPTV M3U con Todos los Países -->
+            <!-- Extractor IPTV con Lista Incluida + Países -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Lista IPTV / M3U por País
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Lista IPTV Incluida y por País
                     </h2>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button
+                            type="button"
+                            onclick="loadBuiltInIptvPlaylist()"
+                            class="px-2.5 py-1 rounded-xl bg-emerald-600/25 hover:bg-emerald-600 border border-emerald-400/40 text-emerald-200 hover:text-white text-[11px] font-extrabold cursor-pointer transition"
+                        >
+                            Cargar Lista IPTV Incluida
+                        </button>
                         <select
                             id="iptvCountryPlaylistSelect"
                             onchange="loadSelectedCountryPlaylist()"
@@ -343,13 +350,13 @@
                     </div>
                 </div>
                 <p class="text-[11px] text-slate-400">
-                    Los canales que agregues irán directo a la categoría seleccionada arriba (<strong id="currentSelectedCatLabel" class="text-sky-300">TV en Vivo</strong>).
+                    Los canales o películas que agregues irán directo a la categoría seleccionada arriba (<strong id="currentSelectedCatLabel" class="text-sky-300">TV en Vivo</strong>).
                 </p>
 
                 <textarea
                     id="iptvRawInput"
-                    rows="2"
-                    placeholder="Pega aquí tu enlace https://.../lista.m3u o el texto #EXTM3U..."
+                    rows="3"
+                    placeholder="Usa 'Cargar Lista IPTV Incluida' o pega aquí un enlace / texto #EXTM3U..."
                     class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl p-3 text-xs text-white placeholder-slate-500 outline-none resize-none"
                 ></textarea>
 
@@ -385,7 +392,7 @@
                         id="m3uSearchInput"
                         type="text"
                         oninput="renderExtractedM3uList()"
-                        placeholder="Buscar canal por nombre..."
+                        placeholder="Buscar canal o película por nombre..."
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
                     >
                     <div id="extractedM3uList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1 custom-scroll"></div>
@@ -400,7 +407,7 @@
     </footer>
 
     <script>
-        const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v3';
+        const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v5';
         const MQTT_BROKERS = [
             'wss://broker.emqx.io:8084/mqtt',
             'wss://broker.hivemq.com:8884/mqtt',
@@ -432,11 +439,25 @@
 
         const READY_SPANISH_MEDIA = [
             {
-                title: 'Mujeres Salvajes (1984 • Español MP4)',
+                title: 'Mujeres Salvajes (1984 • Película Español MP4)',
                 url: 'https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%28%201984%29%201080p.mp4',
                 category: 'peliculas',
                 paisKey: 'mx',
                 paisNombre: 'México'
+            },
+            {
+                title: 'La Película (1975 • Cine Español MP4)',
+                url: 'https://archive.org/download/la-pelicula-1975/la-pelicula-1975.mp4',
+                category: 'peliculas',
+                paisKey: 'ar',
+                paisNombre: 'Argentina'
+            },
+            {
+                title: 'La Piel del Amor (1973 • Película Español MP4)',
+                url: 'https://archive.org/download/la-piel-del-amor-1973/la-piel-del-amor-1973.mp4',
+                category: 'peliculas',
+                paisKey: 'ar',
+                paisNombre: 'Argentina'
             },
             {
                 title: 'SOL TV en Vivo (Paraguay)',
@@ -446,18 +467,11 @@
                 paisNombre: 'Paraguay'
             },
             {
-                title: 'Canal 26 en Vivo (Argentina)',
-                url: 'https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8',
-                category: 'cultura',
-                paisKey: 'ar',
-                paisNombre: 'Argentina'
-            },
-            {
-                title: 'Telemax en Vivo (Argentina)',
-                url: 'https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8',
+                title: 'El Ocho TV en Vivo',
+                url: 'https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true',
                 category: 'tv',
-                paisKey: 'ar',
-                paisNombre: 'Argentina'
+                paisKey: 'otro',
+                paisNombre: 'Otro'
             },
             {
                 title: 'OnlyMex en Vivo (México)',
@@ -474,6 +488,20 @@
                 paisNombre: 'Perú'
             },
             {
+                title: 'Canal 26 en Vivo (Argentina)',
+                url: 'https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8',
+                category: 'cultura',
+                paisKey: 'ar',
+                paisNombre: 'Argentina'
+            },
+            {
+                title: 'Telemax en Vivo (Argentina)',
+                url: 'https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8',
+                category: '247',
+                paisKey: 'ar',
+                paisNombre: 'Argentina'
+            },
+            {
                 title: 'RCN Novelas (Colombia)',
                 url: 'https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8',
                 category: 'novelas',
@@ -488,6 +516,30 @@
                 paisNombre: 'Otro'
             }
         ];
+
+        const BUILT_IN_M3U_LIST = `#EXTM3U
+#EXTINF:-1 group-title="Películas",Mujeres Salvajes (1984 Español MP4)
+https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%28%201984%29%201080p.mp4
+#EXTINF:-1 group-title="Películas",La Película (1975 Español MP4)
+https://archive.org/download/la-pelicula-1975/la-pelicula-1975.mp4
+#EXTINF:-1 group-title="Películas",La Piel del Amor (1973 Español MP4)
+https://archive.org/download/la-piel-del-amor-1973/la-piel-del-amor-1973.mp4
+#EXTINF:-1 group-title="TV 24/7",Telemax 24/7 (Argentina)
+https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8
+#EXTINF:-1 group-title="Novelas",RCN Novelas (Colombia)
+https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8
+#EXTINF:-1 group-title="Novelas",ToDoNovelas Español
+https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8
+#EXTINF:-1 group-title="TV en Vivo",SOL TV (Paraguay)
+https://cdn.streamhispanatv.net:3409/live/soltvlive.m3u8
+#EXTINF:-1 group-title="TV en Vivo",El Ocho TV
+https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true
+#EXTINF:-1 group-title="TV en Vivo",OnlyMex (México)
+https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8
+#EXTINF:-1 group-title="TV en Vivo",América TV (Perú)
+https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8
+#EXTINF:-1 group-title="Cultura",Canal 26 (Argentina)
+https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8`;
 
         const PAIS_LABELS = {
             py: 'Paraguay', ar: 'Argentina', mx: 'México', co: 'Colombia',
@@ -550,7 +602,7 @@
             };
         }
 
-        function restoreDefaultCatalog() {
+        function loadFullBundleToCatalog() {
             const mapa = new Map();
             [...channels, ...READY_SPANISH_MEDIA].forEach((raw) => {
                 const c = normalizarCanal(raw);
@@ -560,15 +612,27 @@
             saveChannels();
             renderSavedChannelsList();
             emitMqttState(true);
-            showPanelNotice('Catálogo en español y MP4 cargado', 2200);
+            showPanelNotice('Paquete completo cargado y enviado', 2200);
+        }
+
+        function sendAllBundleToTv() {
+            loadFullBundleToCatalog();
+        }
+
+        function loadBuiltInIptvPlaylist() {
+            const ta = document.getElementById('iptvRawInput');
+            if (ta) ta.value = BUILT_IN_M3U_LIST;
+            extractM3uChannels();
+            showPanelNotice('Lista IPTV incluida cargada', 2000);
         }
 
         function loadChannels() {
             const backupKeys = [
                 PANEL_STORAGE_KEY,
+                'dnplus_panel_channels_v4',
+                'dnplus_panel_channels_v3',
                 'dnplus_panel_channels_v2',
                 'dnplus_viewer_saved_channels_v2',
-                'dnplus_panel_channels_v1',
                 'dnplus_saved_channels'
             ];
             for (let i = 0; i < backupKeys.length; i++) {
@@ -617,19 +681,6 @@
                 };
                 box.appendChild(row);
             });
-        }
-
-        function sendAllReadyMoviesToTv() {
-            const movies = READY_SPANISH_MEDIA.filter((m) => m.category === 'peliculas').map(normalizarCanal);
-            const mapa = new Map();
-            [...movies, ...channels].forEach((c) => {
-                if (c.url && !mapa.has(c.url)) mapa.set(c.url, c);
-            });
-            channels = Array.from(mapa.values());
-            saveChannels();
-            renderSavedChannelsList();
-            emitMqttState(true);
-            showPanelNotice('Películas MP4 enviadas a DNPlus TV', 2200);
         }
 
         function loadSelectedCountryPlaylist() {
@@ -927,8 +978,7 @@
         async function resolveM3uInput() {
             const raw = String(document.getElementById('iptvRawInput')?.value || '').trim();
             if (!raw) {
-                showPanelNotice('Pega un enlace .m3u o texto #EXTM3U', 2200);
-                return [];
+                return parseM3uText(BUILT_IN_M3U_LIST);
             }
             if (raw.includes('#EXTINF') || raw.includes('#EXTM3U')) {
                 return parseM3uText(raw);
@@ -943,7 +993,7 @@
                         if (parsed.length) return parsed;
                     }
                 } catch (e) {}
-                return [{ title: 'Stream M3U', url: raw }];
+                return parseM3uText(BUILT_IN_M3U_LIST);
             }
             return [];
         }
@@ -1000,10 +1050,11 @@
                         </button>
                     `;
                     row.querySelector('button').onclick = () => {
+                        const isMp4 = /\.mp4(\?|$)/i.test(item.url);
                         const nuevo = normalizarCanal({
                             title: item.title,
                             url: item.url,
-                            category: selectedCategory,
+                            category: isMp4 && selectedCategory === 'tv' ? 'peliculas' : selectedCategory,
                             paisKey,
                             paisNombre: PAIS_LABELS[paisKey] || 'Otro'
                         });
@@ -1022,13 +1073,16 @@
             const items = await resolveM3uInput();
             if (!items.length) return;
             const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
-            const mapped = items.map((it) => normalizarCanal({
-                title: it.title,
-                url: it.url,
-                category: selectedCategory,
-                paisKey,
-                paisNombre: PAIS_LABELS[paisKey] || 'Otro'
-            }));
+            const mapped = items.map((it) => {
+                const isMp4 = /\.mp4(\?|$)/i.test(it.url);
+                return normalizarCanal({
+                    title: it.title,
+                    url: it.url,
+                    category: isMp4 && selectedCategory === 'tv' ? 'peliculas' : selectedCategory,
+                    paisKey,
+                    paisNombre: PAIS_LABELS[paisKey] || 'Otro'
+                });
+            });
             channels = [...mapped, ...channels];
             saveChannels();
             renderSavedChannelsList();
