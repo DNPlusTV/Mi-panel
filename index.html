@@ -138,9 +138,17 @@
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-3.5 flex flex-col gap-2.5 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-list-check"></i> Canales y Películas Guardados (<span id="savedCountText">0</span>)
+                        <i class="fa-solid fa-list-check"></i> Canales y Películas en Catálogo (<span id="savedCountText">0</span>)
                     </h2>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button
+                            type="button"
+                            onclick="restoreDefaultCatalog()"
+                            class="px-2.5 py-1 rounded-xl bg-sky-600/20 hover:bg-sky-600 border border-sky-500/40 text-sky-300 hover:text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer transition"
+                        >
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Cargar Base ES + MP4</span>
+                        </button>
                         <button
                             type="button"
                             onclick="downloadSavedAsM3u()"
@@ -171,7 +179,7 @@
                     <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="fa-solid fa-plus-circle"></i> Agregar y Enviar al Catálogo
                     </h2>
-                    <span class="text-[10px] text-slate-400">8 Categorías</span>
+                    <span class="text-[10px] text-slate-400">8 Categorías • Todos los Países</span>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -209,13 +217,33 @@
                     </button>
                 </div>
 
-                <input
-                    id="inputChannelTitle"
-                    type="text"
-                    required
-                    placeholder="Nombre del canal, música, cultura, animado o película"
-                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
-                >
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                        id="inputChannelTitle"
+                        type="text"
+                        required
+                        placeholder="Nombre del canal o película (.mp4)"
+                        class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                    >
+                    <select
+                        id="selectChannelCountry"
+                        class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none"
+                    >
+                        <option value="py">Paraguay</option>
+                        <option value="ar">Argentina</option>
+                        <option value="mx">México</option>
+                        <option value="co">Colombia</option>
+                        <option value="pe">Perú</option>
+                        <option value="uy">Uruguay</option>
+                        <option value="cl">Chile</option>
+                        <option value="bo">Bolivia</option>
+                        <option value="ve">Venezuela</option>
+                        <option value="ec">Ecuador</option>
+                        <option value="br">Brasil</option>
+                        <option value="it">Italia</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
 
                 <input
                     id="inputChannelUrl"
@@ -234,6 +262,23 @@
                 </button>
             </form>
 
+            <!-- Catálogo Listo de Películas MP4 en Español y Canales Estables -->
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-xs font-black text-violet-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-film"></i> Películas MP4 Español y Canales Listos para Enviar
+                    </h2>
+                    <button
+                        type="button"
+                        onclick="sendAllReadyMoviesToTv()"
+                        class="px-2.5 py-1 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-[10px] font-black cursor-pointer transition"
+                    >
+                        Enviar Películas MP4 a DNPlus TV
+                    </button>
+                </div>
+                <div id="readySpanishMediaList" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1 custom-scroll"></div>
+            </div>
+
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
@@ -241,24 +286,18 @@
                     </h2>
                     <span class="text-[10px] text-slate-400">1 Solo Toque</span>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-snug">
-                    Escribe la URL o servidor actual que quieres cambiar y la URL nueva para actualizar todos tus canales de una vez.
-                </p>
-
                 <input
                     id="bulkOldUrlInput"
                     type="text"
                     placeholder="URL actual / servidor viejo (ej: https://dnplustv.github.io/C5/)"
                     class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none"
                 >
-
                 <input
                     id="bulkNewUrlInput"
                     type="text"
                     placeholder="URL nuevo / servidor nuevo (ej: https://dnplustv.github.io/megapro-336/)"
                     class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-xs text-emerald-300 placeholder-slate-500 outline-none"
                 >
-
                 <button
                     type="button"
                     onclick="bulkReplaceChannelUrls()"
@@ -269,24 +308,47 @@
                 </button>
             </div>
 
+            <!-- Extractor / Selector de Lista IPTV M3U con Todos los Países -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Agregar Lista IPTV / M3U
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Lista IPTV / M3U por País
                     </h2>
-                    <label class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer flex items-center gap-1 transition">
-                        <i class="fa-solid fa-file-arrow-up"></i>
-                        <span>Subir .M3U</span>
-                        <input type="file" accept=".m3u,.m3u8,.txt" onchange="handleM3uFileUpload(event)" class="hidden">
-                    </label>
+                    <div class="flex items-center gap-1.5">
+                        <select
+                            id="iptvCountryPlaylistSelect"
+                            onchange="loadSelectedCountryPlaylist()"
+                            class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-sky-300 outline-none"
+                        >
+                            <option value="spa">Español (General)</option>
+                            <option value="py">Paraguay</option>
+                            <option value="ar">Argentina</option>
+                            <option value="mx">México</option>
+                            <option value="co">Colombia</option>
+                            <option value="pe">Perú</option>
+                            <option value="uy">Uruguay</option>
+                            <option value="cl">Chile</option>
+                            <option value="bo">Bolivia</option>
+                            <option value="ve">Venezuela</option>
+                            <option value="ec">Ecuador</option>
+                            <option value="br">Brasil</option>
+                            <option value="it">Italia</option>
+                            <option value="free_tv">Free-TV (Global)</option>
+                        </select>
+                        <label class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer flex items-center gap-1 transition">
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                            <span>Subir .M3U</span>
+                            <input type="file" accept=".m3u,.m3u8,.txt" onchange="handleM3uFileUpload(event)" class="hidden">
+                        </label>
+                    </div>
                 </div>
                 <p class="text-[11px] text-slate-400">
-                    Los canales o películas que agregues desde la lista IPTV irán directo a la categoría seleccionada arriba (<strong id="currentSelectedCatLabel" class="text-sky-300">TV en Vivo</strong>).
+                    Los canales que agregues irán directo a la categoría seleccionada arriba (<strong id="currentSelectedCatLabel" class="text-sky-300">TV en Vivo</strong>).
                 </p>
 
                 <textarea
                     id="iptvRawInput"
-                    rows="3"
+                    rows="2"
                     placeholder="Pega aquí tu enlace https://.../lista.m3u o el texto #EXTM3U..."
                     class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl p-3 text-xs text-white placeholder-slate-500 outline-none resize-none"
                 ></textarea>
@@ -323,7 +385,7 @@
                         id="m3uSearchInput"
                         type="text"
                         oninput="renderExtractedM3uList()"
-                        placeholder="Buscar canal o película por nombre..."
+                        placeholder="Buscar canal por nombre..."
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
                     >
                     <div id="extractedM3uList" class="flex flex-col gap-1.5 max-h-60 overflow-y-auto pr-1 custom-scroll"></div>
@@ -338,7 +400,7 @@
     </footer>
 
     <script>
-        const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v2';
+        const PANEL_STORAGE_KEY = 'dnplus_panel_channels_v3';
         const MQTT_BROKERS = [
             'wss://broker.emqx.io:8084/mqtt',
             'wss://broker.hivemq.com:8884/mqtt',
@@ -350,6 +412,89 @@
             'dnplus/canal5/DNPLUS-CANAL5-OFICIAL',
             'canal5-dnplus-senal-vivo'
         ];
+
+        const COUNTRY_M3U_URLS = {
+            spa: 'https://iptv-org.github.io/iptv/languages/spa.m3u',
+            py: 'https://iptv-org.github.io/iptv/countries/py.m3u',
+            ar: 'https://iptv-org.github.io/iptv/countries/ar.m3u',
+            mx: 'https://iptv-org.github.io/iptv/countries/mx.m3u',
+            co: 'https://iptv-org.github.io/iptv/countries/co.m3u',
+            pe: 'https://iptv-org.github.io/iptv/countries/pe.m3u',
+            uy: 'https://iptv-org.github.io/iptv/countries/uy.m3u',
+            cl: 'https://iptv-org.github.io/iptv/countries/cl.m3u',
+            bo: 'https://iptv-org.github.io/iptv/countries/bo.m3u',
+            ve: 'https://iptv-org.github.io/iptv/countries/ve.m3u',
+            ec: 'https://iptv-org.github.io/iptv/countries/ec.m3u',
+            br: 'https://iptv-org.github.io/iptv/countries/br.m3u',
+            it: 'https://iptv-org.github.io/iptv/countries/it.m3u',
+            free_tv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'
+        };
+
+        const READY_SPANISH_MEDIA = [
+            {
+                title: 'Mujeres Salvajes (1984 • Español MP4)',
+                url: 'https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%28%201984%29%201080p.mp4',
+                category: 'peliculas',
+                paisKey: 'mx',
+                paisNombre: 'México'
+            },
+            {
+                title: 'SOL TV en Vivo (Paraguay)',
+                url: 'https://cdn.streamhispanatv.net:3409/live/soltvlive.m3u8',
+                category: 'tv',
+                paisKey: 'py',
+                paisNombre: 'Paraguay'
+            },
+            {
+                title: 'Canal 26 en Vivo (Argentina)',
+                url: 'https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8',
+                category: 'cultura',
+                paisKey: 'ar',
+                paisNombre: 'Argentina'
+            },
+            {
+                title: 'Telemax en Vivo (Argentina)',
+                url: 'https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8',
+                category: 'tv',
+                paisKey: 'ar',
+                paisNombre: 'Argentina'
+            },
+            {
+                title: 'OnlyMex en Vivo (México)',
+                url: 'https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8',
+                category: 'tv',
+                paisKey: 'mx',
+                paisNombre: 'México'
+            },
+            {
+                title: 'América TV en Vivo (Perú)',
+                url: 'https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8',
+                category: 'tv',
+                paisKey: 'pe',
+                paisNombre: 'Perú'
+            },
+            {
+                title: 'RCN Novelas (Colombia)',
+                url: 'https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8',
+                category: 'novelas',
+                paisKey: 'co',
+                paisNombre: 'Colombia'
+            },
+            {
+                title: 'ToDoNovelas Español',
+                url: 'https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8',
+                category: 'novelas',
+                paisKey: 'otro',
+                paisNombre: 'Otro'
+            }
+        ];
+
+        const PAIS_LABELS = {
+            py: 'Paraguay', ar: 'Argentina', mx: 'México', co: 'Colombia',
+            pe: 'Perú', uy: 'Uruguay', cl: 'Chile', bo: 'Bolivia',
+            ve: 'Venezuela', ec: 'Ecuador', br: 'Brasil', it: 'Italia',
+            otro: 'Otro'
+        };
 
         let channels = [];
         let selectedCategory = 'tv';
@@ -365,7 +510,7 @@
 
         const PANEL_CATS = {
             tv: { label: 'TV en Vivo', icon: 'fa-tv', badge: 'bg-sky-600', activeBtn: 'bg-sky-600 text-white' },
-            peliculas: { label: 'Películas y Series', icon: 'fa-film', badge: 'bg-violet-600', activeBtn: 'bg-violet-600 text-white' },
+            peliculas: { label: 'Películas', icon: 'fa-film', badge: 'bg-violet-600', activeBtn: 'bg-violet-600 text-white' },
             deportes: { label: 'Deportes', icon: 'fa-futbol', badge: 'bg-emerald-600', activeBtn: 'bg-emerald-600 text-white' },
             novelas: { label: 'Novelas', icon: 'fa-heart', badge: 'bg-rose-600', activeBtn: 'bg-rose-600 text-white' },
             '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-white text-slate-950', activeBtn: 'bg-white text-slate-950' },
@@ -394,12 +539,36 @@
             } catch (e) {}
         }
 
+        function normalizarCanal(c) {
+            const pKey = PAIS_LABELS[c.paisKey] ? c.paisKey : 'otro';
+            return {
+                title: String(c.title || 'Canal 5'),
+                url: String(c.url || '').trim(),
+                category: PANEL_CATS[c.category] ? c.category : 'tv',
+                paisKey: pKey,
+                paisNombre: c.paisNombre || PAIS_LABELS[pKey] || 'Otro'
+            };
+        }
+
+        function restoreDefaultCatalog() {
+            const mapa = new Map();
+            [...channels, ...READY_SPANISH_MEDIA].forEach((raw) => {
+                const c = normalizarCanal(raw);
+                if (c.url && !mapa.has(c.url)) mapa.set(c.url, c);
+            });
+            channels = Array.from(mapa.values());
+            saveChannels();
+            renderSavedChannelsList();
+            emitMqttState(true);
+            showPanelNotice('Catálogo en español y MP4 cargado', 2200);
+        }
+
         function loadChannels() {
             const backupKeys = [
                 PANEL_STORAGE_KEY,
+                'dnplus_panel_channels_v2',
                 'dnplus_viewer_saved_channels_v2',
                 'dnplus_panel_channels_v1',
-                'dnplus_viewer_saved_channels_v1',
                 'dnplus_saved_channels'
             ];
             for (let i = 0; i < backupKeys.length; i++) {
@@ -409,28 +578,70 @@
                     const parsed = JSON.parse(raw);
                     const list = Array.isArray(parsed) ? parsed : parsed?.channels;
                     if (Array.isArray(list) && list.length > 0) {
-                        channels = list
-                            .filter((c) => c && c.url)
-                            .map((c) => ({
-                                title: String(c.title || 'Canal 5'),
-                                url: String(c.url).trim(),
-                                category: PANEL_CATS[c.category] ? c.category : 'tv'
-                            }));
+                        channels = list.filter((c) => c && c.url).map(normalizarCanal);
                         saveChannels();
                         return;
                     }
                 } catch (e) {}
             }
-            try {
-                const liveSig = localStorage.getItem('dnplus_live_signal');
-                if (liveSig) {
-                    const sigObj = JSON.parse(liveSig);
-                    if (Array.isArray(sigObj?.channels) && sigObj.channels.length > 0) {
-                        channels = sigObj.channels.filter((c) => c && c.url);
-                        saveChannels();
-                    }
-                }
-            } catch (e) {}
+            channels = READY_SPANISH_MEDIA.map(normalizarCanal);
+            saveChannels();
+        }
+
+        function renderReadySpanishMediaList() {
+            const box = document.getElementById('readySpanishMediaList');
+            if (!box) return;
+            box.innerHTML = '';
+
+            READY_SPANISH_MEDIA.forEach((item) => {
+                const isMp4 = /\.mp4(\?|$)/i.test(item.url);
+                const row = document.createElement('div');
+                row.className = 'p-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2';
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-white truncate">${item.title}</div>
+                        <div class="text-[10px] text-slate-400">${item.paisNombre} • ${isMp4 ? 'MP4 Español' : PANEL_CATS[item.category]?.label || item.category}</div>
+                    </div>
+                    <button type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black shrink-0 cursor-pointer">
+                        + Enviar
+                    </button>
+                `;
+                row.querySelector('button').onclick = () => {
+                    const nuevo = normalizarCanal(item);
+                    channels = [nuevo, ...channels.filter((c) => c.url !== nuevo.url)];
+                    saveChannels();
+                    renderSavedChannelsList();
+                    playPreviewAt(0);
+                    emitMqttState(true);
+                    showPanelNotice(`Enviado a DNPlus TV: ${nuevo.title}`, 2200);
+                };
+                box.appendChild(row);
+            });
+        }
+
+        function sendAllReadyMoviesToTv() {
+            const movies = READY_SPANISH_MEDIA.filter((m) => m.category === 'peliculas').map(normalizarCanal);
+            const mapa = new Map();
+            [...movies, ...channels].forEach((c) => {
+                if (c.url && !mapa.has(c.url)) mapa.set(c.url, c);
+            });
+            channels = Array.from(mapa.values());
+            saveChannels();
+            renderSavedChannelsList();
+            emitMqttState(true);
+            showPanelNotice('Películas MP4 enviadas a DNPlus TV', 2200);
+        }
+
+        function loadSelectedCountryPlaylist() {
+            const selKey = document.getElementById('iptvCountryPlaylistSelect')?.value || 'spa';
+            const url = COUNTRY_M3U_URLS[selKey] || COUNTRY_M3U_URLS.spa;
+            const countrySel = document.getElementById('selectChannelCountry');
+            if (countrySel && PAIS_LABELS[selKey]) {
+                countrySel.value = selKey;
+            }
+            const ta = document.getElementById('iptvRawInput');
+            if (ta) ta.value = url;
+            extractM3uChannels();
         }
 
         function setFormCategory(catKey) {
@@ -475,65 +686,6 @@
             }
         }
 
-        function parseShortCodeInfo(rawUrl) {
-            const clean = String(rawUrl || '').trim();
-            const queryMatch = clean.match(/^(https?:\/\/[^?#]+)\/?\?(?:c|id|ch)=([a-zA-Z0-9_-]+)(?:\.m3u8)?$/i);
-            if (queryMatch) {
-                return {
-                    baseRepo: queryMatch[1].replace(/\/index\.html$/i, '').replace(/\/$/, ''),
-                    code: queryMatch[2].replace(/\.m3u8$/i, '')
-                };
-            }
-            const pathMatch = clean.match(/^(https?:\/\/[^?#]+?\/(?:C5|megapro-336))(?:\/index\.html)?(?:\/live\/[^/]+\/[^/]+)?\/([a-zA-Z0-9_-]+)(?:\.m3u8)?\/?$/i);
-            if (pathMatch) {
-                return {
-                    baseRepo: pathMatch[1].replace(/\/$/, ''),
-                    code: pathMatch[2].replace(/\.m3u8$/i, '')
-                };
-            }
-            return null;
-        }
-
-        function isShortCodeLink(u) {
-            return Boolean(parseShortCodeInfo(u));
-        }
-
-        async function resolveShortCodeUrlIfNeeded(rawUrl) {
-            const clean = String(rawUrl || '').trim();
-            const info = parseShortCodeInfo(clean);
-            if (!info) return clean;
-
-            const { baseRepo, code } = info;
-
-            try {
-                const localMap = JSON.parse(localStorage.getItem('dnplus_studio_short_map_v1') || 'null');
-                if (localMap && localMap[code] && !isShortCodeLink(localMap[code])) {
-                    return String(localMap[code]).trim();
-                }
-            } catch (e) {}
-
-            const candidateUrls = [
-                `${baseRepo}/tv.json?t=${Date.now()}`,
-                `https://dnplustv.github.io/megapro-336/tv.json?t=${Date.now()}`,
-                `https://dnplustv.github.io/C5/tv.json?t=${Date.now()}`
-            ];
-
-            for (let i = 0; i < candidateUrls.length; i++) {
-                try {
-                    const res = await fetch(candidateUrls[i], { cache: 'no-store' });
-                    if (res.ok) {
-                        const remoteMap = await res.json();
-                        if (remoteMap && remoteMap[code]) {
-                            const resolved = String(remoteMap[code]).trim();
-                            if (resolved && !isShortCodeLink(resolved)) return resolved;
-                        }
-                    }
-                } catch (e) {}
-            }
-
-            return clean;
-        }
-
         async function playPreviewAt(idx) {
             if (!channels.length) return;
             activePreviewIndex = ((idx % channels.length) + channels.length) % channels.length;
@@ -555,17 +707,10 @@
                 previewMpegts = null;
             }
 
-            const originalUrl = String(item.url || '').trim();
-            const resolvedUrl = await resolveShortCodeUrlIfNeeded(originalUrl);
-            const cleanUrl = resolvedUrl;
-            const isShortLanding = isShortCodeLink(cleanUrl);
-            const isHls = !isShortLanding && (/\.m3u8(\?|$)/i.test(cleanUrl) || /\/hls(?:\/|\?)|playlist\.m3u8|chunklist|[?&]type=hls\b/i.test(cleanUrl));
-            const isTs = !isHls && !isShortLanding && (/\.ts(\?|$)/i.test(cleanUrl) || /\/live\/.*\/\d+$/i.test(cleanUrl));
+            const cleanUrl = String(item.url || '').trim();
+            const isHls = /\.m3u8(\?|$)/i.test(cleanUrl) || /\/hls(?:\/|\?)|playlist\.m3u8|chunklist|[?&]type=hls\b/i.test(cleanUrl);
+            const isTs = !isHls && (/\.ts(\?|$)/i.test(cleanUrl) || /\/live\/.*\/\d+$/i.test(cleanUrl));
             const isVideoFile = /\.(mp4|mpg|mpeg|webm|ogg|m4v|mov)(\?|$)/i.test(cleanUrl);
-
-            if (isShortLanding) {
-                showPanelNotice('Código no encontrado en tv.json', 2500);
-            }
 
             if (!isTs && !isHls && !isVideoFile) {
                 if (previewVideo) {
@@ -648,9 +793,6 @@
                         <span class="px-1.5 py-0.5 rounded ${meta.badge} text-white text-[9px] font-black uppercase shrink-0">${meta.label}</span>
                         <span class="text-xs font-bold text-white truncate">${ch.title}</span>
                     </button>
-                    <button type="button" onclick="recoverChannelStream(${idx})" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white text-white hover:text-slate-950 flex items-center justify-center shrink-0 cursor-pointer transition" title="Reparar / Recuperar URL">
-                        <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i>
-                    </button>
                     <button type="button" onclick="deleteSavedChannel(${idx})" class="w-7 h-7 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white flex items-center justify-center shrink-0 cursor-pointer transition" title="Borrar">
                         <i class="fa-solid fa-trash text-[11px]"></i>
                     </button>
@@ -659,138 +801,24 @@
             });
         }
 
-        function stripUrlExpirationParams(rawUrl) {
-            try {
-                const u = new URL(String(rawUrl || '').trim());
-                const expKeys = ['token', 'uid', 'exp', 'expires', 'wmsAuthSign', 'hdnts', 'auth', 'sig', 'signature', 'hash', 'key', 't', 'ts'];
-                expKeys.forEach((k) => u.searchParams.delete(k));
-                return u.toString();
-            } catch (e) {
-                return String(rawUrl || '').split('?')[0].trim();
-            }
-        }
-
-        function buildServerVariantCandidates(rawUrl) {
-            const cleanNoExp = stripUrlExpirationParams(rawUrl);
-            const candidates = [cleanNoExp];
-            const baseDir = cleanNoExp.replace(/\/[^/]*$/, '');
-            const parentDir = baseDir.replace(/\/[^/]*$/, '');
-
-            if (/^https?:\/\//i.test(baseDir)) {
-                candidates.push(`${baseDir}/playlist.m3u8`);
-                candidates.push(`${baseDir}/main.m3u8`);
-                candidates.push(`${baseDir}/index.m3u8`);
-                candidates.push(`${baseDir}/master.m3u8`);
-            }
-            if (/^https?:\/\//i.test(parentDir) && parentDir !== baseDir) {
-                candidates.push(`${parentDir}/main.m3u8`);
-                candidates.push(`${parentDir}/playlist.m3u8`);
-                candidates.push(`${parentDir}/index.m3u8`);
-            }
-            return Array.from(new Set(candidates.filter((u) => /^https?:\/\//i.test(u))));
-        }
-
-        async function checkFastStreamHealth(testUrl, timeoutMs = 4200) {
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-            try {
-                const startedAt = performance.now();
-                const res = await fetch(testUrl, { signal: ctrl.signal, cache: 'no-store' });
-                clearTimeout(timer);
-                if (!res.ok) return { ok: false, status: res.status, ms: 99999 };
-                const txt = await res.text();
-                const elapsed = Math.round(performance.now() - startedAt);
-                const validHls = txt.includes('#EXTM3U') || txt.includes('#EXT-X-') || res.status === 200;
-                return { ok: validHls, status: res.status, ms: elapsed };
-            } catch (e) {
-                clearTimeout(timer);
-                return { ok: false, status: 0, ms: 99999 };
-            }
-        }
-
-        async function findBackupStreamByTitle(channelTitle) {
-            const cleanName = String(channelTitle || '')
-                .replace(/\b(hd|fhd|sd|4k|py|ar|mx|es|tv|en vivo|24\/7|nv)\b/gi, '')
-                .replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s]/g, ' ')
-                .trim()
-                .toLowerCase();
-            if (cleanName.length < 3) return '';
-
-            const repos = [
-                'https://iptv-org.github.io/iptv/countries/py.m3u',
-                'https://iptv-org.github.io/iptv/countries/ar.m3u',
-                'https://iptv-org.github.io/iptv/languages/spa.m3u'
-            ];
-
-            for (let r = 0; r < repos.length; r++) {
-                try {
-                    const res = await fetch(repos[r], { cache: 'no-store' });
-                    if (!res.ok) continue;
-                    const txt = await res.text();
-                    const lines = txt.split(/\r?\n/);
-                    let pendingTitle = '';
-                    for (let i = 0; i < lines.length; i++) {
-                        const l = lines[i].trim();
-                        if (l.startsWith('#EXTINF')) {
-                            const comma = l.lastIndexOf(',');
-                            pendingTitle = comma >= 0 ? l.slice(comma + 1).trim() : '';
-                        } else if (!l.startsWith('#') && /^https?:\/\//i.test(l)) {
-                            if (pendingTitle.toLowerCase().includes(cleanName)) {
-                                const check = await checkFastStreamHealth(l, 3800);
-                                if (check.ok) return l;
-                            }
-                            pendingTitle = '';
-                        }
-                    }
-                } catch (e) {}
-            }
-            return '';
-        }
-
-        async function recoverChannelStream(idx) {
-            const target = channels[idx];
-            if (!target) return;
-            showPanelNotice(`Analizando "${target.title}"...`, 0);
-
-            const candidates = buildServerVariantCandidates(target.url);
-            let bestUrl = '';
-            let bestSpeed = 99999;
-
-            for (let i = 0; i < candidates.length; i++) {
-                const probe = await checkFastStreamHealth(candidates[i], 4000);
-                if (probe.ok && probe.ms < bestSpeed) {
-                    bestSpeed = probe.ms;
-                    bestUrl = candidates[i];
-                }
-            }
-
-            if (!bestUrl) {
-                bestUrl = await findBackupStreamByTitle(target.title);
-            }
-
-            if (!bestUrl) {
-                showPanelNotice(`No se encontró señal activa para "${target.title}"`, 3000);
-                return;
-            }
-
-            channels[idx] = { ...target, url: bestUrl };
-            saveChannels();
-            renderSavedChannelsList();
-            playPreviewAt(idx);
-            emitMqttState(true);
-            showPanelNotice(`Recuperado: ${target.title}`, 2600);
-        }
-
-        async function addSingleChannel(ev) {
+        function addSingleChannel(ev) {
             ev.preventDefault();
             const titleEl = document.getElementById('inputChannelTitle');
             const urlEl = document.getElementById('inputChannelUrl');
+            const paisSel = document.getElementById('selectChannelCountry');
             const title = String(titleEl?.value || '').trim();
             const rawInputUrl = String(urlEl?.value || '').trim();
+            const paisKey = paisSel?.value || 'py';
             if (!title || !rawInputUrl) return;
 
-            const resolvedUrl = await resolveShortCodeUrlIfNeeded(rawInputUrl);
-            channels.unshift({ title, url: resolvedUrl, category: selectedCategory });
+            const nuevo = normalizarCanal({
+                title,
+                url: rawInputUrl,
+                category: selectedCategory,
+                paisKey,
+                paisNombre: PAIS_LABELS[paisKey] || 'Otro'
+            });
+            channels.unshift(nuevo);
             saveChannels();
             if (titleEl) titleEl.value = '';
             if (urlEl) urlEl.value = '';
@@ -828,34 +856,22 @@
         function bulkReplaceChannelUrls() {
             const oldPart = String(document.getElementById('bulkOldUrlInput')?.value || '').trim();
             const newPart = String(document.getElementById('bulkNewUrlInput')?.value || '').trim();
-
-            if (!oldPart || !newPart) {
-                showPanelNotice('Escribe la URL actual y la URL nueva', 2400);
+            if (!oldPart || !newPart || !channels.length) {
+                showPanelNotice('Completa ambas URLs y ten canales guardados', 2400);
                 return;
             }
-            if (!channels.length) {
-                showPanelNotice('No tienes canales guardados para actualizar', 2400);
-                return;
-            }
-
             let updatedCount = 0;
             channels = channels.map((ch) => {
-                const currentUrl = String(ch.url || '');
-                if (currentUrl.includes(oldPart)) {
+                if (ch.url.includes(oldPart)) {
                     updatedCount++;
-                    return {
-                        ...ch,
-                        url: currentUrl.split(oldPart).join(newPart)
-                    };
+                    return { ...ch, url: ch.url.split(oldPart).join(newPart) };
                 }
                 return ch;
             });
-
-            if (updatedCount === 0) {
-                showPanelNotice('Ningún canal coincidió con esa URL actual', 2600);
+            if (!updatedCount) {
+                showPanelNotice('Ningún canal coincidió con esa URL actual', 2500);
                 return;
             }
-
             saveChannels();
             renderSavedChannelsList();
             playPreviewAt(activePreviewIndex);
@@ -872,12 +888,10 @@
             channels.forEach((ch) => {
                 const meta = PANEL_CATS[ch.category] || PANEL_CATS.tv;
                 const safeTitle = String(ch.title || 'Canal 5').replace(/[\r\n,]+/g, ' ').trim();
-                const safeGroup = String(meta.label || 'TV en Vivo').replace(/"/g, '');
-                lines.push(`#EXTINF:-1 tvg-name="${safeTitle}" group-title="${safeGroup}",${safeTitle}`);
-                lines.push(String(ch.url || '').trim());
+                lines.push(`#EXTINF:-1 tvg-name="${safeTitle}" group-title="${meta.label}",${safeTitle}`);
+                lines.push(ch.url);
             });
-            const rawM3u = lines.join('\r\n') + '\r\n';
-            const blob = new Blob([rawM3u], { type: 'text/plain;charset=utf-8' });
+            const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' });
             const downloadUrl = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = downloadUrl;
@@ -920,7 +934,7 @@
                 return parseM3uText(raw);
             }
             if (/^https?:\/\//i.test(raw)) {
-                showPanelNotice('Descargando lista M3U...', 0);
+                showPanelNotice('Cargando lista M3U...', 0);
                 try {
                     const res = await fetch(raw, { cache: 'no-store' });
                     if (res.ok) {
@@ -946,7 +960,7 @@
             if (totalEl) totalEl.textContent = String(items.length);
             if (box) box.classList.remove('hidden');
             renderExtractedM3uList();
-            showPanelNotice(`${items.length} elementos extraídos`, 2000);
+            showPanelNotice(`${items.length} elementos listos para elegir`, 2000);
         }
 
         function handleM3uFileUpload(ev) {
@@ -969,12 +983,13 @@
         function renderExtractedM3uList() {
             const listEl = document.getElementById('extractedM3uList');
             const query = String(document.getElementById('m3uSearchInput')?.value || '').toLowerCase();
+            const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
             if (!listEl) return;
             listEl.innerHTML = '';
 
             extractedItems
                 .filter((item) => !query || item.title.toLowerCase().includes(query))
-                .slice(0, 120)
+                .slice(0, 150)
                 .forEach((item) => {
                     const row = document.createElement('div');
                     row.className = 'p-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2';
@@ -985,29 +1000,41 @@
                         </button>
                     `;
                     row.querySelector('button').onclick = () => {
-                        channels.unshift({ title: item.title, url: item.url, category: selectedCategory });
+                        const nuevo = normalizarCanal({
+                            title: item.title,
+                            url: item.url,
+                            category: selectedCategory,
+                            paisKey,
+                            paisNombre: PAIS_LABELS[paisKey] || 'Otro'
+                        });
+                        channels.unshift(nuevo);
                         saveChannels();
+                        renderSavedChannelsList();
                         playPreviewAt(0);
                         emitMqttState(true);
-                        showPanelNotice(`Enviado: ${item.title}`, 1800);
+                        showPanelNotice(`Enviado: ${nuevo.title}`, 1800);
                     };
                     listEl.appendChild(row);
                 });
         }
 
         async function importAllIptvChannels() {
-            try {
-                const items = await resolveM3uInput();
-                if (!items.length) return;
-                const mapped = items.map((it) => ({ title: it.title, url: it.url, category: selectedCategory }));
-                channels = [...mapped, ...channels];
-                saveChannels();
-                playPreviewAt(0);
-                emitMqttState(true);
-                showPanelNotice(`${mapped.length} enviados a DNPlus TV`, 2200);
-            } catch (e) {
-                showPanelNotice('Error al importar lista M3U', 2400);
-            }
+            const items = await resolveM3uInput();
+            if (!items.length) return;
+            const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
+            const mapped = items.map((it) => normalizarCanal({
+                title: it.title,
+                url: it.url,
+                category: selectedCategory,
+                paisKey,
+                paisNombre: PAIS_LABELS[paisKey] || 'Otro'
+            }));
+            channels = [...mapped, ...channels];
+            saveChannels();
+            renderSavedChannelsList();
+            playPreviewAt(0);
+            emitMqttState(true);
+            showPanelNotice(`${mapped.length} enviados a DNPlus TV`, 2200);
         }
 
         function emitMqttState(forceAlert = false) {
@@ -1062,6 +1089,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadChannels();
             setFormCategory('tv');
+            renderReadySpanishMediaList();
             renderSavedChannelsList();
             if (channels.length > 0) {
                 playPreviewAt(0);
