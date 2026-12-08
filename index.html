@@ -223,106 +223,234 @@
             </div>
         </section>
 
-        <!-- COLUMNA DERECHA: PROBAR Y AGREGAR ENLACES -->
+        <!-- COLUMNA DERECHA: ENVÍO SEPARADO DE PELÍCULAS (MP4 / M3U8) Y CANAL DE TV -->
         <section class="lg:col-span-6 flex flex-col gap-4">
 
-            <form onsubmit="addSingleChannel(event)" class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
-                <div class="flex items-center justify-between">
+            <!-- SELECTOR DE MODO DE ENVÍO: PELÍCULAS (MP4 Y M3U8) vs CANAL DE TV -->
+            <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-plus-circle"></i> Probar o Agregar Enlace Manual
+                        <i class="fa-solid fa-paper-plane"></i> Enviar Contenido al Panel
                     </h2>
-                    <span class="text-[10px] text-slate-400">8 Categorías • Todos los Países</span>
+                    <span class="text-[10px] text-slate-400">Películas y TV por separado</span>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                    <button type="button" onclick="setFormCategory('tv')" id="catBtn-tv" class="py-2 px-2 rounded-xl bg-sky-600 text-white text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition">
-                        <i class="fa-solid fa-tv"></i>
-                        <span>TV en Vivo</span>
-                    </button>
-                    <button type="button" onclick="setFormCategory('peliculas')" id="catBtn-peliculas" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
-                        <i class="fa-solid fa-film"></i>
-                        <span>Películas</span>
-                    </button>
-                    <button type="button" onclick="setFormCategory('deportes')" id="catBtn-deportes" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
-                        <i class="fa-solid fa-futbol"></i>
-                        <span>Deportes</span>
-                    </button>
-                    <button type="button" onclick="setFormCategory('novelas')" id="catBtn-novelas" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
-                        <i class="fa-solid fa-heart"></i>
-                        <span>Novelas</span>
-                    </button>
-                    <button type="button" onclick="setFormCategory('247')" id="catBtn-247" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
-                        <i class="fa-solid fa-infinity"></i>
-                        <span>TV 24/7</span>
-                    </button>
-                    <button type="button" onclick="setFormCategory('musica')" id="catBtn-musica" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
-                        <i class="fa-solid fa-music"></i>
-                        <span>Música</span>
-                    </button>
-                    <button type="button" onclick="setFormCategory('cultura')" id="catBtn-cultura" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
-                        <i class="fa-solid fa-landmark"></i>
-                        <span>Cultura</span>
-                    </button>
-                    <button type="button" onclick="setFormCategory('animados')" id="catBtn-animados" class="py-2 px-2 rounded-xl bg-slate-900 text-slate-300 text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
-                        <i class="fa-solid fa-wand-sparkles"></i>
-                        <span>Animados</span>
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input
-                        id="inputChannelTitle"
-                        type="text"
-                        required
-                        placeholder="Nombre del canal o película (.mp4)"
-                        class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
-                    >
-                    <select
-                        id="selectChannelCountry"
-                        class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3 py-2.5 text-xs text-white outline-none"
-                    >
-                        <option value="py">Paraguay</option>
-                        <option value="ar">Argentina</option>
-                        <option value="mx">México</option>
-                        <option value="co">Colombia</option>
-                        <option value="pe">Perú</option>
-                        <option value="uy">Uruguay</option>
-                        <option value="cl">Chile</option>
-                        <option value="bo">Bolivia</option>
-                        <option value="ve">Venezuela</option>
-                        <option value="ec">Ecuador</option>
-                        <option value="br">Brasil</option>
-                        <option value="it">Italia</option>
-                        <option value="otro">Otro</option>
-                    </select>
-                </div>
-
-                <input
-                    id="inputChannelUrl"
-                    type="url"
-                    required
-                    placeholder="Enlace (.m3u8, .mp4, /index.html/1, ?c=1.m3u8 o página web)"
-                    class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
-                >
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="grid grid-cols-2 gap-2">
                     <button
                         type="button"
-                        onclick="testManualInputInPlayer()"
-                        class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+                        id="tabModePeliculas"
+                        onclick="switchSenderMode('peliculas')"
+                        class="py-2.5 px-3 rounded-2xl bg-violet-600 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
                     >
-                        <i class="fa-solid fa-play"></i>
-                        <span>Probar en Reproductor</span>
+                        <i class="fa-solid fa-film"></i>
+                        <span>Películas (MP4 / M3U8)</span>
                     </button>
                     <button
-                        type="submit"
-                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+                        type="button"
+                        id="tabModeTv"
+                        onclick="switchSenderMode('tv')"
+                        class="py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition"
                     >
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Agregar al Panel</span>
+                        <i class="fa-solid fa-tv"></i>
+                        <span>Canal de TV</span>
                     </button>
                 </div>
-            </form>
+
+                <!-- FORMULARIO 1: PELÍCULAS (MP4 Y M3U8) -->
+                <form id="formPeliculas" onsubmit="addMovieEntry(event)" class="flex flex-col gap-2.5 pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-violet-300 mb-1">Nombre</label>
+                            <input
+                                id="movieNameInput"
+                                type="text"
+                                required
+                                placeholder="Ej: Batman / Hombre Araña / Loki..."
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-violet-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none"
+                            >
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-violet-300 mb-1">Imagen</label>
+                            <input
+                                id="movieImageInput"
+                                type="url"
+                                placeholder="https://.../portada.jpg"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-violet-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-violet-300 mb-1">Enlace URLs (.mp4 o .m3u8)</label>
+                        <input
+                            id="movieUrlInput"
+                            type="url"
+                            required
+                            placeholder="https://.../pelicula.mp4 o https://.../playlist.m3u8"
+                            class="w-full bg-slate-950 border border-slate-800 focus:border-violet-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none"
+                        >
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">Categoría</label>
+                            <select
+                                id="movieCatSelect"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-violet-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                            >
+                                <option value="peliculas">Películas</option>
+                                <option value="247">TV 24/7</option>
+                                <option value="novelas">Novelas</option>
+                                <option value="animados">Animados</option>
+                                <option value="deportes">Deportes</option>
+                                <option value="musica">Música</option>
+                                <option value="cultura">Cultura</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">País</label>
+                            <select
+                                id="movieCountrySelect"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-violet-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                            >
+                                <option value="py">Paraguay</option>
+                                <option value="ar">Argentina</option>
+                                <option value="mx">México</option>
+                                <option value="co">Colombia</option>
+                                <option value="pe">Perú</option>
+                                <option value="uy">Uruguay</option>
+                                <option value="cl">Chile</option>
+                                <option value="bo">Bolivia</option>
+                                <option value="ve">Venezuela</option>
+                                <option value="ec">Ecuador</option>
+                                <option value="br">Brasil</option>
+                                <option value="it">Italia</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-violet-300 mb-1">Sinopsis</label>
+                        <textarea
+                            id="movieSynopsisInput"
+                            rows="4"
+                            placeholder="Escribí aquí la sinopsis o descripción de la película..."
+                            class="w-full bg-slate-950 border border-slate-800 focus:border-violet-500 rounded-xl p-3 text-xs text-white placeholder-slate-500 outline-none resize-y min-h-[96px]"
+                        ></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        <button
+                            type="button"
+                            onclick="testMovieFormInPlayer()"
+                            class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+                        >
+                            <i class="fa-solid fa-play"></i>
+                            <span>Probar Película</span>
+                        </button>
+                        <button
+                            type="submit"
+                            class="w-full bg-violet-600 hover:bg-violet-500 text-white font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+                        >
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Enviar Película</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- FORMULARIO 2: CANAL DE TV -->
+                <form id="formTvChannel" onsubmit="addTvChannelEntry(event)" class="hidden flex flex-col gap-2.5 pt-1">
+                    <div>
+                        <label class="block text-[11px] font-bold text-sky-300 mb-1">Nombre del canal</label>
+                        <input
+                            id="tvChannelNameInput"
+                            type="text"
+                            required
+                            placeholder="Ej: SOL TV / Canal 26 / Telemax..."
+                            class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-sky-300 mb-1">Imagen</label>
+                        <input
+                            id="tvChannelImageInput"
+                            type="url"
+                            placeholder="https://.../logo-canal.png"
+                            class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-sky-300 mb-1">Enlace URLs</label>
+                        <input
+                            id="tvChannelUrlInput"
+                            type="url"
+                            required
+                            placeholder="https://.../stream.m3u8 o .mp4"
+                            class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
+                        >
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">Tipo de TV</label>
+                            <select
+                                id="tvChannelCatSelect"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                            >
+                                <option value="tv">TV en Vivo</option>
+                                <option value="247">TV 24/7</option>
+                                <option value="deportes">Deportes</option>
+                                <option value="novelas">Novelas</option>
+                                <option value="musica">Música</option>
+                                <option value="cultura">Cultura</option>
+                                <option value="animados">Animados</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 mb-1">País</label>
+                            <select
+                                id="tvChannelCountrySelect"
+                                class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                            >
+                                <option value="py">Paraguay</option>
+                                <option value="ar">Argentina</option>
+                                <option value="mx">México</option>
+                                <option value="co">Colombia</option>
+                                <option value="pe">Perú</option>
+                                <option value="uy">Uruguay</option>
+                                <option value="cl">Chile</option>
+                                <option value="bo">Bolivia</option>
+                                <option value="ve">Venezuela</option>
+                                <option value="ec">Ecuador</option>
+                                <option value="br">Brasil</option>
+                                <option value="it">Italia</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        <button
+                            type="button"
+                            onclick="testTvFormInPlayer()"
+                            class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+                        >
+                            <i class="fa-solid fa-play"></i>
+                            <span>Probar Canal</span>
+                        </button>
+                        <button
+                            type="submit"
+                            class="w-full bg-sky-600 hover:bg-sky-500 text-white font-black py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
+                        >
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Enviar Canal de TV</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
 
             <!-- CATÁLOGO LISTO CON BOTÓN PROBAR + AGREGAR AL COSTADO DE CADA ENLACE -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-2.5 shadow-xl">
@@ -383,7 +511,7 @@
                     </div>
                 </div>
                 <p class="text-[11px] text-slate-400">
-                    Probá cada canal arriba con <strong class="text-amber-300">Probar</strong> y después agregalo a <strong id="currentSelectedCatLabel" class="text-sky-300">TV en Vivo</strong>.
+                    Probá cada enlace arriba con <strong class="text-amber-300">Probar</strong> y después agregalo al panel.
                 </p>
 
                 <textarea
@@ -474,6 +602,8 @@
             {
                 title: 'Mujeres Salvajes (1984 • Película Español MP4)',
                 url: 'https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%28%201984%29%201080p.mp4',
+                img: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=70',
+                synopsis: 'Película en español en formato MP4 lista para reproducir.',
                 category: 'peliculas',
                 paisKey: 'mx',
                 paisNombre: 'México'
@@ -481,6 +611,8 @@
             {
                 title: 'La Película (1975 • Cine Español MP4)',
                 url: 'https://archive.org/download/la-pelicula-1975/la-pelicula-1975.mp4',
+                img: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=800&q=70',
+                synopsis: 'Clásico del cine en español en formato MP4.',
                 category: 'peliculas',
                 paisKey: 'ar',
                 paisNombre: 'Argentina'
@@ -488,6 +620,8 @@
             {
                 title: 'La Piel del Amor (1973 • Película Español MP4)',
                 url: 'https://archive.org/download/la-piel-del-amor-1973/la-piel-del-amor-1973.mp4',
+                img: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=800&q=70',
+                synopsis: 'Drama en español en formato MP4.',
                 category: 'peliculas',
                 paisKey: 'ar',
                 paisNombre: 'Argentina'
@@ -495,6 +629,8 @@
             {
                 title: 'Cine Español 24/7 (Películas Continuas)',
                 url: 'https://stream.ads.ottera.tv/playlist.m3u8?network_id=2152',
+                img: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=800&q=70',
+                synopsis: 'Señal HLS (.m3u8) con películas continuas en español.',
                 category: 'peliculas',
                 paisKey: 'otro',
                 paisNombre: 'Otro'
@@ -502,6 +638,8 @@
             {
                 title: 'Cine Sony 24/7 (Películas)',
                 url: 'https://spt-cinesony-1-us.lg.wurl.tv/playlist.m3u8',
+                img: 'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?auto=format&fit=crop&w=800&q=70',
+                synopsis: 'Transmisión HLS (.m3u8) de películas 24/7.',
                 category: 'peliculas',
                 paisKey: 'otro',
                 paisNombre: 'Otro'
@@ -509,6 +647,8 @@
             {
                 title: 'Telemax 24/7 (Argentina)',
                 url: 'https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8',
+                img: '',
+                synopsis: 'Canal de televisión en vivo.',
                 category: '247',
                 paisKey: 'ar',
                 paisNombre: 'Argentina'
@@ -516,81 +656,32 @@
             {
                 title: 'Canal 26 24/7 Noticias y Actualidad',
                 url: 'https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8',
+                img: '',
+                synopsis: 'Noticias y actualidad en vivo.',
                 category: '247',
                 paisKey: 'ar',
                 paisNombre: 'Argentina'
             },
             {
-                title: 'OnlyMex 24/7 (Entretenimiento)',
-                url: 'https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8',
-                category: '247',
-                paisKey: 'mx',
-                paisNombre: 'México'
-            },
-            {
-                title: 'El Ocho TV 24/7',
-                url: 'https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true',
-                category: '247',
-                paisKey: 'otro',
-                paisNombre: 'Otro'
-            },
-            {
                 title: 'SOL TV en Vivo (Paraguay)',
                 url: 'https://cdn.streamhispanatv.net:3409/live/soltvlive.m3u8',
+                img: '',
+                synopsis: 'Canal de televisión de Paraguay en vivo.',
                 category: 'tv',
                 paisKey: 'py',
                 paisNombre: 'Paraguay'
-            },
-            {
-                title: 'América TV en Vivo (Perú)',
-                url: 'https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8',
-                category: 'tv',
-                paisKey: 'pe',
-                paisNombre: 'Perú'
-            },
-            {
-                title: 'RCN Novelas (Colombia)',
-                url: 'https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8',
-                category: 'novelas',
-                paisKey: 'co',
-                paisNombre: 'Colombia'
-            },
-            {
-                title: 'ToDoNovelas Español',
-                url: 'https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8',
-                category: 'novelas',
-                paisKey: 'otro',
-                paisNombre: 'Otro'
             }
         ];
 
         const BUILT_IN_M3U_LIST = `#EXTM3U
 #EXTINF:-1 group-title="Películas",Mujeres Salvajes (1984 Español MP4)
 https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%28%201984%29%201080p.mp4
-#EXTINF:-1 group-title="Películas",La Película (1975 Español MP4)
-https://archive.org/download/la-pelicula-1975/la-pelicula-1975.mp4
-#EXTINF:-1 group-title="Películas",La Piel del Amor (1973 Español MP4)
-https://archive.org/download/la-piel-del-amor-1973/la-piel-del-amor-1973.mp4
 #EXTINF:-1 group-title="Películas",Cine Español 24/7 (Películas Continuas)
 https://stream.ads.ottera.tv/playlist.m3u8?network_id=2152
-#EXTINF:-1 group-title="Películas",Cine Sony 24/7 (Películas)
-https://spt-cinesony-1-us.lg.wurl.tv/playlist.m3u8
-#EXTINF:-1 group-title="TV 24/7",Telemax 24/7 (Argentina)
-https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8
-#EXTINF:-1 group-title="TV 24/7",Canal 26 24/7 (Argentina)
-https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8
-#EXTINF:-1 group-title="TV 24/7",OnlyMex 24/7 (México)
-https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8
-#EXTINF:-1 group-title="TV 24/7",El Ocho TV 24/7
-https://g2.mc-hor.transport.edge-access.net/a05/ngrp:elochotv-100168_all/Playlist.m3u8?sense=true
-#EXTINF:-1 group-title="Novelas",RCN Novelas (Colombia)
-https://cdnlive.klicgo.net/rcnnovelas/live/playlist.m3u8
-#EXTINF:-1 group-title="Novelas",ToDoNovelas Español
-https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8
 #EXTINF:-1 group-title="TV en Vivo",SOL TV (Paraguay)
 https://cdn.streamhispanatv.net:3409/live/soltvlive.m3u8
-#EXTINF:-1 group-title="TV en Vivo",América TV (Perú)
-https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
+#EXTINF:-1 group-title="TV 24/7",Telemax 24/7 (Argentina)
+https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
 
         const PAIS_LABELS = {
             py: 'Paraguay', ar: 'Argentina', mx: 'México', co: 'Colombia',
@@ -600,7 +691,7 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
         };
 
         let channels = [];
-        let selectedCategory = 'tv';
+        let activeSenderMode = 'peliculas';
         let activePreviewIndex = 0;
         let currentTestedCandidate = null;
         let extractedItems = [];
@@ -613,14 +704,14 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
         const monitorContainer = document.getElementById('monitorContainer');
 
         const PANEL_CATS = {
-            tv: { label: 'TV en Vivo', icon: 'fa-tv', badge: 'bg-sky-600', activeBtn: 'bg-sky-600 text-white' },
-            peliculas: { label: 'Películas', icon: 'fa-film', badge: 'bg-violet-600', activeBtn: 'bg-violet-600 text-white' },
-            deportes: { label: 'Deportes', icon: 'fa-futbol', badge: 'bg-emerald-600', activeBtn: 'bg-emerald-600 text-white' },
-            novelas: { label: 'Novelas', icon: 'fa-heart', badge: 'bg-rose-600', activeBtn: 'bg-rose-600 text-white' },
-            '247': { label: 'TV 24/7', icon: 'fa-infinity', badge: 'bg-white text-slate-950', activeBtn: 'bg-white text-slate-950' },
-            musica: { label: 'Música', icon: 'fa-music', badge: 'bg-fuchsia-600', activeBtn: 'bg-fuchsia-600 text-white' },
-            cultura: { label: 'Cultura', icon: 'fa-landmark', badge: 'bg-teal-600', activeBtn: 'bg-teal-600 text-white' },
-            animados: { label: 'Animados', icon: 'fa-wand-sparkles', badge: 'bg-orange-600', activeBtn: 'bg-orange-600 text-white' }
+            tv: { label: 'TV en Vivo', badge: 'bg-sky-600' },
+            peliculas: { label: 'Películas', badge: 'bg-violet-600' },
+            deportes: { label: 'Deportes', badge: 'bg-emerald-600' },
+            novelas: { label: 'Novelas', badge: 'bg-rose-600' },
+            '247': { label: 'TV 24/7', badge: 'bg-white text-slate-950' },
+            musica: { label: 'Música', badge: 'bg-fuchsia-600' },
+            cultura: { label: 'Cultura', badge: 'bg-teal-600' },
+            animados: { label: 'Animados', badge: 'bg-orange-600' }
         };
 
         let noticeTimeout = null;
@@ -637,6 +728,26 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
             }
         }
 
+        function switchSenderMode(mode) {
+            activeSenderMode = mode === 'tv' ? 'tv' : 'peliculas';
+            const btnPeli = document.getElementById('tabModePeliculas');
+            const btnTv = document.getElementById('tabModeTv');
+            const formPeli = document.getElementById('formPeliculas');
+            const formTv = document.getElementById('formTvChannel');
+
+            if (activeSenderMode === 'peliculas') {
+                btnPeli.className = 'py-2.5 px-3 rounded-2xl bg-violet-600 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition shadow-lg';
+                btnTv.className = 'py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition';
+                formPeli.classList.remove('hidden');
+                formTv.classList.add('hidden');
+            } else {
+                btnTv.className = 'py-2.5 px-3 rounded-2xl bg-sky-600 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition shadow-lg';
+                btnPeli.className = 'py-2.5 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition';
+                formTv.classList.remove('hidden');
+                formPeli.classList.add('hidden');
+            }
+        }
+
         function saveChannels() {
             try {
                 localStorage.setItem(PANEL_STORAGE_KEY, JSON.stringify(channels));
@@ -648,6 +759,8 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
             return {
                 title: String(c.title || 'Canal 5'),
                 url: String(c.url || '').trim(),
+                img: String(c.img || '').trim(),
+                synopsis: String(c.synopsis || '').trim(),
                 category: PANEL_CATS[c.category] ? c.category : 'tv',
                 paisKey: pKey,
                 paisNombre: c.paisNombre || PAIS_LABELS[pKey] || 'Otro'
@@ -770,21 +883,80 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
             addCandidateToPanel(currentTestedCandidate, true);
         }
 
-        function testManualInputInPlayer() {
-            const title = String(document.getElementById('inputChannelTitle')?.value || '').trim() || 'Prueba Manual';
-            const url = String(document.getElementById('inputChannelUrl')?.value || '').trim();
-            const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
-            if (!url) {
-                showPanelNotice('Pegá un enlace primero para probar', 2000);
-                return;
-            }
-            testMediaCandidate({
-                title,
+        function buildMovieCandidateFromForm() {
+            const title = String(document.getElementById('movieNameInput')?.value || '').trim();
+            const img = String(document.getElementById('movieImageInput')?.value || '').trim();
+            const url = String(document.getElementById('movieUrlInput')?.value || '').trim();
+            const category = document.getElementById('movieCatSelect')?.value || 'peliculas';
+            const paisKey = document.getElementById('movieCountrySelect')?.value || 'py';
+            const synopsis = String(document.getElementById('movieSynopsisInput')?.value || '').trim();
+            if (!url) return null;
+            return normalizarCanal({
+                title: title || 'Película',
+                img,
                 url,
-                category: selectedCategory,
+                synopsis,
+                category,
                 paisKey,
                 paisNombre: PAIS_LABELS[paisKey] || 'Otro'
-            }, false);
+            });
+        }
+
+        function testMovieFormInPlayer() {
+            const cand = buildMovieCandidateFromForm();
+            if (!cand) {
+                showPanelNotice('Completá el enlace URL de la película (.mp4 o .m3u8)', 2200);
+                return;
+            }
+            testMediaCandidate(cand, false);
+        }
+
+        function addMovieEntry(ev) {
+            ev.preventDefault();
+            const cand = buildMovieCandidateFromForm();
+            if (!cand || !cand.title) return;
+            addCandidateToPanel(cand, true);
+            document.getElementById('movieNameInput').value = '';
+            document.getElementById('movieImageInput').value = '';
+            document.getElementById('movieUrlInput').value = '';
+            document.getElementById('movieSynopsisInput').value = '';
+        }
+
+        function buildTvCandidateFromForm() {
+            const title = String(document.getElementById('tvChannelNameInput')?.value || '').trim();
+            const img = String(document.getElementById('tvChannelImageInput')?.value || '').trim();
+            const url = String(document.getElementById('tvChannelUrlInput')?.value || '').trim();
+            const category = document.getElementById('tvChannelCatSelect')?.value || 'tv';
+            const paisKey = document.getElementById('tvChannelCountrySelect')?.value || 'py';
+            if (!url) return null;
+            return normalizarCanal({
+                title: title || 'Canal de TV',
+                img,
+                url,
+                synopsis: '',
+                category,
+                paisKey,
+                paisNombre: PAIS_LABELS[paisKey] || 'Otro'
+            });
+        }
+
+        function testTvFormInPlayer() {
+            const cand = buildTvCandidateFromForm();
+            if (!cand) {
+                showPanelNotice('Completá el enlace URL del canal de TV', 2200);
+                return;
+            }
+            testMediaCandidate(cand, false);
+        }
+
+        function addTvChannelEntry(ev) {
+            ev.preventDefault();
+            const cand = buildTvCandidateFromForm();
+            if (!cand || !cand.title) return;
+            addCandidateToPanel(cand, true);
+            document.getElementById('tvChannelNameInput').value = '';
+            document.getElementById('tvChannelImageInput').value = '';
+            document.getElementById('tvChannelUrlInput').value = '';
         }
 
         function loadFullBundleToCatalog() {
@@ -874,29 +1046,13 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
         function loadSelectedCountryPlaylist() {
             const selKey = document.getElementById('iptvCountryPlaylistSelect')?.value || 'spa';
             const url = COUNTRY_M3U_URLS[selKey] || COUNTRY_M3U_URLS.spa;
-            const countrySel = document.getElementById('selectChannelCountry');
-            if (countrySel && PAIS_LABELS[selKey]) {
-                countrySel.value = selKey;
-            }
+            const pCountry = document.getElementById('movieCountrySelect');
+            const tCountry = document.getElementById('tvChannelCountrySelect');
+            if (pCountry && PAIS_LABELS[selKey]) pCountry.value = selKey;
+            if (tCountry && PAIS_LABELS[selKey]) tCountry.value = selKey;
             const ta = document.getElementById('iptvRawInput');
             if (ta) ta.value = url;
             extractM3uChannels();
-        }
-
-        function setFormCategory(catKey) {
-            if (!PANEL_CATS[catKey]) return;
-            selectedCategory = catKey;
-            const catLabelEl = document.getElementById('currentSelectedCatLabel');
-            if (catLabelEl) catLabelEl.textContent = PANEL_CATS[catKey].label;
-
-            Object.keys(PANEL_CATS).forEach((key) => {
-                const btn = document.getElementById(`catBtn-${key}`);
-                if (!btn) return;
-                const base = 'py-2 px-2 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 cursor-pointer transition';
-                btn.className = key === catKey
-                    ? `${base} ${PANEL_CATS[key].activeBtn} shadow-lg`
-                    : `${base} bg-slate-900 hover:bg-slate-800 text-slate-300`;
-            });
         }
 
         function togglePanelFullscreen() {
@@ -970,28 +1126,6 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
             });
         }
 
-        function addSingleChannel(ev) {
-            ev.preventDefault();
-            const titleEl = document.getElementById('inputChannelTitle');
-            const urlEl = document.getElementById('inputChannelUrl');
-            const paisSel = document.getElementById('selectChannelCountry');
-            const title = String(titleEl?.value || '').trim();
-            const rawInputUrl = String(urlEl?.value || '').trim();
-            const paisKey = paisSel?.value || 'py';
-            if (!title || !rawInputUrl) return;
-
-            addCandidateToPanel({
-                title,
-                url: rawInputUrl,
-                category: selectedCategory,
-                paisKey,
-                paisNombre: PAIS_LABELS[paisKey] || 'Otro'
-            }, true);
-
-            if (titleEl) titleEl.value = '';
-            if (urlEl) urlEl.value = '';
-        }
-
         function deleteSavedChannel(idx) {
             channels.splice(idx, 1);
             saveChannels();
@@ -1053,7 +1187,8 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
             channels.forEach((ch) => {
                 const meta = PANEL_CATS[ch.category] || PANEL_CATS.tv;
                 const safeTitle = String(ch.title || 'Canal 5').replace(/[\r\n,]+/g, ' ').trim();
-                lines.push(`#EXTINF:-1 tvg-name="${safeTitle}" group-title="${meta.label}",${safeTitle}`);
+                const logoAttr = ch.img ? ` tvg-logo="${ch.img}"` : '';
+                lines.push(`#EXTINF:-1 tvg-name="${safeTitle}"${logoAttr} group-title="${meta.label}",${safeTitle}`);
                 lines.push(ch.url);
             });
             const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' });
@@ -1072,18 +1207,23 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
             const lines = String(rawText || '').split(/\r?\n/);
             const items = [];
             let pendingTitle = '';
+            let pendingLogo = '';
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i].trim();
                 if (!line) continue;
                 if (line.startsWith('#EXTINF')) {
                     const commaIdx = line.lastIndexOf(',');
                     pendingTitle = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : '';
+                    const logoMatch = line.match(/tvg-logo="([^"]+)"/i);
+                    pendingLogo = logoMatch ? logoMatch[1].trim() : '';
                 } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
                     items.push({
                         title: pendingTitle || `Canal ${items.length + 1}`,
+                        img: pendingLogo,
                         url: line
                     });
                     pendingTitle = '';
+                    pendingLogo = '';
                 }
             }
             return items;
@@ -1147,7 +1287,8 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
         function renderExtractedM3uList() {
             const listEl = document.getElementById('extractedM3uList');
             const query = String(document.getElementById('m3uSearchInput')?.value || '').toLowerCase();
-            const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
+            const paisKey = document.getElementById('iptvCountryPlaylistSelect')?.value || 'py';
+            const mappedPais = PAIS_LABELS[paisKey] ? paisKey : 'py';
             if (!listEl) return;
             listEl.innerHTML = '';
 
@@ -1158,10 +1299,12 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
                     const isMp4 = /\.mp4(\?|$)/i.test(item.url);
                     const candidate = {
                         title: item.title,
+                        img: item.img || '',
                         url: item.url,
-                        category: isMp4 && selectedCategory === 'tv' ? 'peliculas' : selectedCategory,
-                        paisKey,
-                        paisNombre: PAIS_LABELS[paisKey] || 'Otro'
+                        synopsis: '',
+                        category: activeSenderMode === 'peliculas' || isMp4 ? 'peliculas' : 'tv',
+                        paisKey: mappedPais,
+                        paisNombre: PAIS_LABELS[mappedPais] || 'Otro'
                     };
                     const row = document.createElement('div');
                     row.className = 'p-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2';
@@ -1189,15 +1332,18 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
         async function importAllIptvChannels() {
             const items = await resolveM3uInput();
             if (!items.length) return;
-            const paisKey = document.getElementById('selectChannelCountry')?.value || 'py';
+            const paisKey = document.getElementById('iptvCountryPlaylistSelect')?.value || 'py';
+            const mappedPais = PAIS_LABELS[paisKey] ? paisKey : 'py';
             const mapped = items.map((it) => {
                 const isMp4 = /\.mp4(\?|$)/i.test(it.url);
                 return normalizarCanal({
                     title: it.title,
+                    img: it.img || '',
                     url: it.url,
-                    category: isMp4 && selectedCategory === 'tv' ? 'peliculas' : selectedCategory,
-                    paisKey,
-                    paisNombre: PAIS_LABELS[paisKey] || 'Otro'
+                    synopsis: '',
+                    category: activeSenderMode === 'peliculas' || isMp4 ? 'peliculas' : 'tv',
+                    paisKey: mappedPais,
+                    paisNombre: PAIS_LABELS[mappedPais] || 'Otro'
                 });
             });
             channels = [...mapped, ...channels];
@@ -1259,7 +1405,7 @@ https://prepublish.f.qaotic.net/a07/americahls-100056/playlist_720p.m3u8`;
 
         window.addEventListener('DOMContentLoaded', () => {
             loadChannels();
-            setFormCategory('tv');
+            switchSenderMode('peliculas');
             renderReadySpanishMediaList();
             renderSavedChannelsList();
             if (channels.length > 0) {
