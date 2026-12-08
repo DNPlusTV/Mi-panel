@@ -298,13 +298,14 @@
                                 id="movieCatSelect"
                                 class="w-full bg-slate-950 border border-slate-800 focus:border-violet-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
                             >
-                                <option value="peliculas">Películas</option>
-                                <option value="247">TV 24/7</option>
+                                <option value="peliculas" selected>Películas</option>
+                                <option value="series">Series</option>
+                                <option value="drama">Dramas</option>
+                                <option value="accion">Acción</option>
                                 <option value="novelas">Novelas</option>
-                                <option value="animados">Animados</option>
-                                <option value="deportes">Deportes</option>
-                                <option value="musica">Música</option>
-                                <option value="cultura">Cultura</option>
+                                <option value="movies">Movies</option>
+                                <option value="family">Family</option>
+                                <option value="otros">Otros</option>
                             </select>
                         </div>
                         <div>
@@ -613,7 +614,7 @@
                 url: 'https://archive.org/download/la-pelicula-1975/la-pelicula-1975.mp4',
                 img: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=800&q=70',
                 synopsis: 'Clásico del cine en español en formato MP4.',
-                category: 'peliculas',
+                category: 'movies',
                 paisKey: 'ar',
                 paisNombre: 'Argentina'
             },
@@ -622,7 +623,7 @@
                 url: 'https://archive.org/download/la-piel-del-amor-1973/la-piel-del-amor-1973.mp4',
                 img: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=800&q=70',
                 synopsis: 'Drama en español en formato MP4.',
-                category: 'peliculas',
+                category: 'drama',
                 paisKey: 'ar',
                 paisNombre: 'Argentina'
             },
@@ -640,7 +641,7 @@
                 url: 'https://spt-cinesony-1-us.lg.wurl.tv/playlist.m3u8',
                 img: 'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?auto=format&fit=crop&w=800&q=70',
                 synopsis: 'Transmisión HLS (.m3u8) de películas 24/7.',
-                category: 'peliculas',
+                category: 'movies',
                 paisKey: 'otro',
                 paisNombre: 'Otro'
             },
@@ -649,7 +650,7 @@
                 url: 'https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8',
                 img: '',
                 synopsis: 'Canal de televisión en vivo.',
-                category: '247',
+                category: 'otros',
                 paisKey: 'ar',
                 paisNombre: 'Argentina'
             },
@@ -658,7 +659,7 @@
                 url: 'https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8',
                 img: '',
                 synopsis: 'Noticias y actualidad en vivo.',
-                category: '247',
+                category: 'otros',
                 paisKey: 'ar',
                 paisNombre: 'Argentina'
             },
@@ -680,7 +681,7 @@ https://archive.org/download/mujeres-salvajes-1984-1080p/Mujeres%20Salvajes%20%2
 https://stream.ads.ottera.tv/playlist.m3u8?network_id=2152
 #EXTINF:-1 group-title="TV en Vivo",SOL TV (Paraguay)
 https://cdn.streamhispanatv.net:3409/live/soltvlive.m3u8
-#EXTINF:-1 group-title="TV 24/7",Telemax 24/7 (Argentina)
+#EXTINF:-1 group-title="Otros",Telemax 24/7 (Argentina)
 https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
 
         const PAIS_LABELS = {
@@ -704,10 +705,16 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
         const monitorContainer = document.getElementById('monitorContainer');
 
         const PANEL_CATS = {
-            tv: { label: 'TV en Vivo', badge: 'bg-sky-600' },
             peliculas: { label: 'Películas', badge: 'bg-violet-600' },
-            deportes: { label: 'Deportes', badge: 'bg-emerald-600' },
+            series: { label: 'Series', badge: 'bg-cyan-600' },
+            drama: { label: 'Dramas', badge: 'bg-indigo-600' },
+            accion: { label: 'Acción', badge: 'bg-red-600' },
             novelas: { label: 'Novelas', badge: 'bg-rose-600' },
+            movies: { label: 'Movies', badge: 'bg-purple-600' },
+            family: { label: 'Family', badge: 'bg-pink-600' },
+            otros: { label: 'Otros', badge: 'bg-slate-600' },
+            tv: { label: 'TV en Vivo', badge: 'bg-sky-600' },
+            deportes: { label: 'Deportes', badge: 'bg-emerald-600' },
             '247': { label: 'TV 24/7', badge: 'bg-white text-slate-950' },
             musica: { label: 'Música', badge: 'bg-fuchsia-600' },
             cultura: { label: 'Cultura', badge: 'bg-teal-600' },
@@ -1297,12 +1304,13 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
                 .slice(0, 150)
                 .forEach((item) => {
                     const isMp4 = /\.mp4(\?|$)/i.test(item.url);
+                    const selectedMovieCat = document.getElementById('movieCatSelect')?.value || 'peliculas';
                     const candidate = {
                         title: item.title,
                         img: item.img || '',
                         url: item.url,
                         synopsis: '',
-                        category: activeSenderMode === 'peliculas' || isMp4 ? 'peliculas' : 'tv',
+                        category: activeSenderMode === 'peliculas' || isMp4 ? selectedMovieCat : 'tv',
                         paisKey: mappedPais,
                         paisNombre: PAIS_LABELS[mappedPais] || 'Otro'
                     };
@@ -1334,6 +1342,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
             if (!items.length) return;
             const paisKey = document.getElementById('iptvCountryPlaylistSelect')?.value || 'py';
             const mappedPais = PAIS_LABELS[paisKey] ? paisKey : 'py';
+            const selectedMovieCat = document.getElementById('movieCatSelect')?.value || 'peliculas';
             const mapped = items.map((it) => {
                 const isMp4 = /\.mp4(\?|$)/i.test(it.url);
                 return normalizarCanal({
@@ -1341,7 +1350,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
                     img: it.img || '',
                     url: it.url,
                     synopsis: '',
-                    category: activeSenderMode === 'peliculas' || isMp4 ? 'peliculas' : 'tv',
+                    category: activeSenderMode === 'peliculas' || isMp4 ? selectedMovieCat : 'tv',
                     paisKey: mappedPais,
                     paisNombre: PAIS_LABELS[mappedPais] || 'Otro'
                 });
