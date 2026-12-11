@@ -223,10 +223,10 @@
             </div>
         </section>
 
-        <!-- COLUMNA DERECHA: ENVÍO SEPARADO DE PELÍCULAS (MP4 / M3U / M3U8) Y CANAL DE TV -->
+        <!-- COLUMNA DERECHA: ENVÍO SEPARADO DE PELÍCULAS (MP4 / M3U8) Y CANAL DE TV -->
         <section class="lg:col-span-6 flex flex-col gap-4">
 
-            <!-- SELECTOR DE MODO DE ENVÍO: PELÍCULAS (MP4 / M3U / M3U8) vs CANAL DE TV -->
+            <!-- SELECTOR DE MODO DE ENVÍO: PELÍCULAS (MP4 Y M3U8) vs CANAL DE TV -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-xs font-black text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
@@ -243,7 +243,7 @@
                         class="py-2.5 px-3 rounded-2xl bg-violet-600 text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition shadow-lg"
                     >
                         <i class="fa-solid fa-film"></i>
-                        <span>Películas (MP4 / M3U)</span>
+                        <span>Películas (MP4 / M3U8)</span>
                     </button>
                     <button
                         type="button"
@@ -256,7 +256,7 @@
                     </button>
                 </div>
 
-                <!-- FORMULARIO 1: PELÍCULAS (MP4 / M3U / M3U8) -->
+                <!-- FORMULARIO 1: PELÍCULAS (MP4 Y M3U8) -->
                 <form id="formPeliculas" onsubmit="addMovieEntry(event)" class="flex flex-col gap-2.5 pt-1">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
@@ -273,7 +273,7 @@
                             <label class="block text-[11px] font-bold text-violet-300 mb-1">Imagen</label>
                             <input
                                 id="movieImageInput"
-                                type="text"
+                                type="url"
                                 placeholder="https://.../portada.jpg"
                                 class="w-full bg-slate-950 border border-slate-800 focus:border-violet-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none"
                             >
@@ -281,12 +281,12 @@
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-violet-300 mb-1">Enlace URLs (.mp4, .m3u o .m3u8)</label>
+                        <label class="block text-[11px] font-bold text-violet-300 mb-1">Enlace URLs (.mp4 o .m3u8)</label>
                         <input
                             id="movieUrlInput"
-                            type="text"
+                            type="url"
                             required
-                            placeholder="https://.../pelicula.mp4 o https://.../lista.m3u"
+                            placeholder="https://.../pelicula.mp4 o https://.../playlist.m3u8"
                             class="w-full bg-slate-950 border border-slate-800 focus:border-violet-500 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 outline-none"
                         >
                     </div>
@@ -377,19 +377,19 @@
                         <label class="block text-[11px] font-bold text-sky-300 mb-1">Imagen</label>
                         <input
                             id="tvChannelImageInput"
-                            type="text"
+                            type="url"
                             placeholder="https://.../logo-canal.png"
                             class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
                         >
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-bold text-sky-300 mb-1">Enlace URLs (.m3u, .m3u8 o .mp4)</label>
+                        <label class="block text-[11px] font-bold text-sky-300 mb-1">Enlace URLs</label>
                         <input
                             id="tvChannelUrlInput"
-                            type="text"
+                            type="url"
                             required
-                            placeholder="https://.../stream.m3u8 o .m3u o .mp4"
+                            placeholder="https://.../stream.m3u8 o .mp4"
                             class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none"
                         >
                     </div>
@@ -470,11 +470,11 @@
                 <div id="readySpanishMediaList" class="flex flex-col gap-1.5 max-h-72 overflow-y-auto pr-1 custom-scroll"></div>
             </div>
 
-            <!-- EXTRACTOR IPTV CON BOTÓN PROBAR + AGREGAR + COPIAR URL AL COSTADO -->
+            <!-- EXTRACTOR IPTV CON BOTÓN PROBAR + AGREGAR AL COSTADO -->
             <div class="bg-[#0a1329] border border-blue-900/70 rounded-3xl p-4 flex flex-col gap-3 shadow-xl">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Lista IPTV por País y Enlace M3U
+                        <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i> Lista IPTV Incluida y por País
                     </h2>
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <button
@@ -511,39 +511,14 @@
                         </label>
                     </div>
                 </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-                    <label for="m3uAssignCountrySelect" class="text-[11px] font-bold text-sky-300">
-                        País de la lista / URL:
-                    </label>
-                    <select
-                        id="m3uAssignCountrySelect"
-                        class="sm:col-span-2 bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
-                    >
-                        <option value="py" selected>Paraguay</option>
-                        <option value="ar">Argentina</option>
-                        <option value="mx">México</option>
-                        <option value="co">Colombia</option>
-                        <option value="pe">Perú</option>
-                        <option value="uy">Uruguay</option>
-                        <option value="cl">Chile</option>
-                        <option value="bo">Bolivia</option>
-                        <option value="ve">Venezuela</option>
-                        <option value="ec">Ecuador</option>
-                        <option value="br">Brasil</option>
-                        <option value="it">Italia</option>
-                        <option value="otro">Otro</option>
-                    </select>
-                </div>
-
                 <p class="text-[11px] text-slate-400">
-                    Pegá tu enlace <strong class="text-sky-300">.m3u / .m3u8 / get.php</strong> o el texto <strong class="text-sky-300">#EXTM3U</strong>, extraé y usá <strong class="text-sky-300">Copiar URL</strong>, <strong class="text-amber-300">Probar</strong> o <strong class="text-emerald-300">+ Agregar</strong>.
+                    Probá cada enlace arriba con <strong class="text-amber-300">Probar</strong> y después agregalo al panel.
                 </p>
 
                 <textarea
                     id="iptvRawInput"
                     rows="3"
-                    placeholder="Pegá aquí tu enlace .m3u / .m3u8 o el texto #EXTM3U..."
+                    placeholder="Usa 'Lista Incluida' o pega aquí un enlace / texto #EXTM3U..."
                     class="w-full bg-slate-950 border border-slate-800 focus:border-sky-500 rounded-xl p-3 text-xs text-white placeholder-slate-500 outline-none resize-none"
                 ></textarea>
 
@@ -582,7 +557,7 @@
                         placeholder="Buscar canal o película por nombre..."
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none"
                     >
-                    <div id="extractedM3uList" class="flex flex-col gap-1.5 max-h-80 overflow-y-auto pr-1 custom-scroll"></div>
+                    <div id="extractedM3uList" class="flex flex-col gap-1.5 max-h-72 overflow-y-auto pr-1 custom-scroll"></div>
                 </div>
             </div>
 
@@ -748,7 +723,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
 
         let noticeTimeout = null;
 
-        function showPanelNotice(msg, ms = 2200) {
+        function showPanelNotice(msg, ms = 2000) {
             const box = document.getElementById('panelNotice');
             const text = document.getElementById('panelNoticeText');
             if (!box || !text) return;
@@ -758,47 +733,6 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
             if (ms > 0) {
                 noticeTimeout = setTimeout(() => box.classList.add('hidden'), ms);
             }
-        }
-
-        function escapeHtmlText(str) {
-            return String(str || '')
-                .replace(/&/g, '&')
-                .replace(/"/g, '"')
-                .replace(/</g, '<')
-                .replace(/>/g, '>');
-        }
-
-        async function copyStreamUrl(url, btnEl = null) {
-            const cleanUrl = String(url || '').trim();
-            if (!cleanUrl) return;
-            let copied = false;
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    await navigator.clipboard.writeText(cleanUrl);
-                    copied = true;
-                }
-            } catch (e) {}
-
-            if (!copied) {
-                const tmp = document.createElement('textarea');
-                tmp.value = cleanUrl;
-                tmp.setAttribute('readonly', '');
-                tmp.style.position = 'fixed';
-                tmp.style.opacity = '0';
-                document.body.appendChild(tmp);
-                tmp.select();
-                try {
-                    copied = document.execCommand('copy');
-                } catch (e) {}
-                document.body.removeChild(tmp);
-            }
-
-            if (btnEl) {
-                const prevHtml = btnEl.innerHTML;
-                btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Copiado';
-                setTimeout(() => { btnEl.innerHTML = prevHtml; }, 1400);
-            }
-            showPanelNotice(copied ? 'URL copiada al portapapeles' : 'No se pudo copiar la URL', 1800);
         }
 
         function switchSenderMode(mode) {
@@ -875,7 +809,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
             }
 
             const cleanUrl = item.url;
-            const isHls = /\.(m3u8|m3u)(\?|$)/i.test(cleanUrl) || /\/hls(?:\/|\?)|playlist\.m3u8|chunklist|[?&]type=hls\b/i.test(cleanUrl);
+            const isHls = /\.m3u8(\?|$)/i.test(cleanUrl) || /\/hls(?:\/|\?)|playlist\.m3u8|chunklist|[?&]type=hls\b/i.test(cleanUrl);
             const isTs = !isHls && (/\.ts(\?|$)/i.test(cleanUrl) || /\/live\/.*\/\d+$/i.test(cleanUrl));
             const isVideoFile = /\.(mp4|mpg|mpeg|webm|ogg|m4v|mov)(\?|$)/i.test(cleanUrl);
 
@@ -938,10 +872,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
 
         function addCandidateToPanel(rawItem, sendNow = true) {
             const nuevo = normalizarCanal(rawItem);
-            if (!nuevo.url) {
-                showPanelNotice('Falta un enlace válido para agregar', 2000);
-                return;
-            }
+            if (!nuevo.url) return;
             channels = [nuevo, ...channels.filter((c) => c.url !== nuevo.url)];
             activePreviewIndex = 0;
             saveChannels();
@@ -968,7 +899,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
             const synopsis = String(document.getElementById('movieSynopsisInput')?.value || '').trim();
             if (!url) return null;
             return normalizarCanal({
-                title: title || 'Película M3U',
+                title: title || 'Película',
                 img,
                 url,
                 synopsis,
@@ -981,7 +912,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
         function testMovieFormInPlayer() {
             const cand = buildMovieCandidateFromForm();
             if (!cand) {
-                showPanelNotice('Completá el enlace URL de la película (.mp4, .m3u o .m3u8)', 2200);
+                showPanelNotice('Completá el enlace URL de la película (.mp4 o .m3u8)', 2200);
                 return;
             }
             testMediaCandidate(cand, false);
@@ -990,7 +921,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
         function addMovieEntry(ev) {
             ev.preventDefault();
             const cand = buildMovieCandidateFromForm();
-            if (!cand || !cand.url) return;
+            if (!cand || !cand.title) return;
             addCandidateToPanel(cand, true);
             document.getElementById('movieNameInput').value = '';
             document.getElementById('movieImageInput').value = '';
@@ -1006,7 +937,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
             const paisKey = document.getElementById('tvChannelCountrySelect')?.value || 'py';
             if (!url) return null;
             return normalizarCanal({
-                title: title || 'Canal M3U',
+                title: title || 'Canal de TV',
                 img,
                 url,
                 synopsis: '',
@@ -1019,7 +950,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
         function testTvFormInPlayer() {
             const cand = buildTvCandidateFromForm();
             if (!cand) {
-                showPanelNotice('Completá el enlace URL del canal de TV (.m3u, .m3u8 o .mp4)', 2200);
+                showPanelNotice('Completá el enlace URL del canal de TV', 2200);
                 return;
             }
             testMediaCandidate(cand, false);
@@ -1028,7 +959,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
         function addTvChannelEntry(ev) {
             ev.preventDefault();
             const cand = buildTvCandidateFromForm();
-            if (!cand || !cand.url) return;
+            if (!cand || !cand.title) return;
             addCandidateToPanel(cand, true);
             document.getElementById('tvChannelNameInput').value = '';
             document.getElementById('tvChannelImageInput').value = '';
@@ -1097,8 +1028,8 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
                 row.className = 'p-2 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between gap-2';
                 row.innerHTML = `
                     <div class="min-w-0 flex-1">
-                        <div class="text-xs font-bold text-white truncate">${escapeHtmlText(item.title)}</div>
-                        <div class="text-[10px] text-slate-400">${escapeHtmlText(item.paisNombre)} • ${isMp4 ? 'MP4 Español' : PANEL_CATS[item.category]?.label || item.category}</div>
+                        <div class="text-xs font-bold text-white truncate">${item.title}</div>
+                        <div class="text-[10px] text-slate-400">${item.paisNombre} • ${isMp4 ? 'MP4 Español' : PANEL_CATS[item.category]?.label || item.category}</div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button type="button" data-action="test" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-black cursor-pointer">
@@ -1124,19 +1055,11 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
             const url = COUNTRY_M3U_URLS[selKey] || COUNTRY_M3U_URLS.spa;
             const pCountry = document.getElementById('movieCountrySelect');
             const tCountry = document.getElementById('tvChannelCountrySelect');
-            const assignCountry = document.getElementById('m3uAssignCountrySelect');
             if (pCountry && PAIS_LABELS[selKey]) pCountry.value = selKey;
             if (tCountry && PAIS_LABELS[selKey]) tCountry.value = selKey;
-            if (assignCountry && PAIS_LABELS[selKey]) assignCountry.value = selKey;
             const ta = document.getElementById('iptvRawInput');
             if (ta) ta.value = url;
             extractM3uChannels();
-        }
-
-        function getSelectedM3uCountry() {
-            const sel = document.getElementById('m3uAssignCountrySelect')?.value || 'py';
-            const paisKey = PAIS_LABELS[sel] ? sel : 'otro';
-            return { paisKey, paisNombre: PAIS_LABELS[paisKey] || 'Otro' };
         }
 
         function togglePanelFullscreen() {
@@ -1194,8 +1117,8 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
                 }`;
                 row.innerHTML = `
                     <div class="min-w-0 flex-1 flex items-center gap-2">
-                        <span class="px-1.5 py-0.5 rounded ${meta.badge} text-white text-[9px] font-black uppercase shrink-0">${escapeHtmlText(meta.label)}</span>
-                        <span class="text-xs font-bold text-white truncate">${escapeHtmlText(ch.title)}</span>
+                        <span class="px-1.5 py-0.5 rounded ${meta.badge} text-white text-[9px] font-black uppercase shrink-0">${meta.label}</span>
+                        <span class="text-xs font-bold text-white truncate">${ch.title}</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button type="button" onclick="playPreviewAt(${idx})" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-black cursor-pointer">
@@ -1298,40 +1221,19 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
                 if (line.startsWith('#EXTINF')) {
                     const commaIdx = line.lastIndexOf(',');
                     pendingTitle = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : '';
-                    const logoMatch = line.match(/tvg-logo=["']?([^"'\s]+)["']?/i);
+                    const logoMatch = line.match(/tvg-logo="([^"]+)"/i);
                     pendingLogo = logoMatch ? logoMatch[1].trim() : '';
-                } else if (/^https?:\/\//i.test(line)) {
-                    const cleanStreamUrl = line.split(/\s+/)[0].trim();
+                } else if (!line.startsWith('#') && /^https?:\/\//i.test(line)) {
                     items.push({
                         title: pendingTitle || `Canal ${items.length + 1}`,
                         img: pendingLogo,
-                        url: cleanStreamUrl
+                        url: line
                     });
                     pendingTitle = '';
                     pendingLogo = '';
                 }
             }
             return items;
-        }
-
-        async function fetchTextWithFallback(url) {
-            const candidates = [
-                url,
-                `https://corsproxy.io/?${encodeURIComponent(url)}`,
-                `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
-            ];
-            for (const target of candidates) {
-                try {
-                    const res = await fetch(target, { cache: 'no-store' });
-                    if (res.ok) {
-                        const txt = await res.text();
-                        if (txt && (txt.includes('#EXTINF') || txt.includes('#EXTM3U') || /https?:\/\//i.test(txt))) {
-                            return txt;
-                        }
-                    }
-                } catch (e) {}
-            }
-            return null;
         }
 
         async function resolveM3uInput() {
@@ -1343,19 +1245,16 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
                 return parseM3uText(raw);
             }
             if (/^https?:\/\//i.test(raw)) {
-                showPanelNotice('Descargando lista M3U...', 0);
-                const txt = await fetchTextWithFallback(raw);
-                if (txt) {
-                    const parsed = parseM3uText(txt);
-                    if (parsed.length) return parsed;
-                }
-                const { paisKey, paisNombre } = getSelectedM3uCountry();
-                showPanelNotice('No se pudo leer el contenido remoto (CORS/HTTP). Enlace listo para agregar o probar', 4200);
-                return [{
-                    title: `Lista M3U (${paisNombre})`,
-                    img: '',
-                    url: raw
-                }];
+                showPanelNotice('Cargando lista M3U...', 0);
+                try {
+                    const res = await fetch(raw, { cache: 'no-store' });
+                    if (res.ok) {
+                        const txt = await res.text();
+                        const parsed = parseM3uText(txt);
+                        if (parsed.length) return parsed;
+                    }
+                } catch (e) {}
+                return parseM3uText(BUILT_IN_M3U_LIST);
             }
             return [];
         }
@@ -1372,7 +1271,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
             if (totalEl) totalEl.textContent = String(items.length);
             if (box) box.classList.remove('hidden');
             renderExtractedM3uList();
-            showPanelNotice(`${items.length} elementos listos para probar/agregar`, 2000);
+            showPanelNotice(`${items.length} elementos listos para probar`, 2000);
         }
 
         function handleM3uFileUpload(ev) {
@@ -1395,13 +1294,14 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
         function renderExtractedM3uList() {
             const listEl = document.getElementById('extractedM3uList');
             const query = String(document.getElementById('m3uSearchInput')?.value || '').toLowerCase();
-            const { paisKey, paisNombre } = getSelectedM3uCountry();
+            const paisKey = document.getElementById('iptvCountryPlaylistSelect')?.value || 'py';
+            const mappedPais = PAIS_LABELS[paisKey] ? paisKey : 'py';
             if (!listEl) return;
             listEl.innerHTML = '';
 
             extractedItems
-                .filter((item) => !query || item.title.toLowerCase().includes(query) || item.url.toLowerCase().includes(query))
-                .slice(0, 200)
+                .filter((item) => !query || item.title.toLowerCase().includes(query))
+                .slice(0, 150)
                 .forEach((item) => {
                     const isMp4 = /\.mp4(\?|$)/i.test(item.url);
                     const selectedMovieCat = document.getElementById('movieCatSelect')?.value || 'peliculas';
@@ -1411,21 +1311,14 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
                         url: item.url,
                         synopsis: '',
                         category: activeSenderMode === 'peliculas' || isMp4 ? selectedMovieCat : 'tv',
-                        paisKey,
-                        paisNombre
+                        paisKey: mappedPais,
+                        paisNombre: PAIS_LABELS[mappedPais] || 'Otro'
                     };
                     const row = document.createElement('div');
-                    row.className = 'p-2 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-1.5';
+                    row.className = 'p-2 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2';
                     row.innerHTML = `
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs text-white font-bold truncate flex-1">${escapeHtmlText(item.title)}</span>
-                            <span class="text-[10px] text-sky-300 font-bold shrink-0">${escapeHtmlText(paisNombre)}</span>
-                        </div>
-                        <div class="text-[10px] text-slate-400 truncate select-all">${escapeHtmlText(item.url)}</div>
-                        <div class="flex items-center justify-end gap-1.5 flex-wrap">
-                            <button type="button" data-action="copy" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600 border border-sky-400/40 text-sky-200 hover:text-white text-[10px] font-black cursor-pointer">
-                                <i class="fa-solid fa-copy"></i> Copiar URL
-                            </button>
+                        <span class="text-xs text-slate-200 font-semibold truncate flex-1">${item.title}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" data-action="test" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-black cursor-pointer">
                                 <i class="fa-solid fa-play"></i> Probar
                             </button>
@@ -1434,9 +1327,12 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
                             </button>
                         </div>
                     `;
-                    row.querySelector('[data-action="copy"]').onclick = (ev) => copyStreamUrl(item.url, ev.currentTarget);
-                    row.querySelector('[data-action="test"]').onclick = () => testMediaCandidate(candidate, false);
-                    row.querySelector('[data-action="add"]').onclick = () => addCandidateToPanel(candidate, true);
+                    row.querySelector('[data-action="test"]').onclick = () => {
+                        testMediaCandidate(candidate, false);
+                    };
+                    row.querySelector('[data-action="add"]').onclick = () => {
+                        addCandidateToPanel(candidate, true);
+                    };
                     listEl.appendChild(row);
                 });
         }
@@ -1444,7 +1340,8 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
         async function importAllIptvChannels() {
             const items = await resolveM3uInput();
             if (!items.length) return;
-            const { paisKey, paisNombre } = getSelectedM3uCountry();
+            const paisKey = document.getElementById('iptvCountryPlaylistSelect')?.value || 'py';
+            const mappedPais = PAIS_LABELS[paisKey] ? paisKey : 'py';
             const selectedMovieCat = document.getElementById('movieCatSelect')?.value || 'peliculas';
             const mapped = items.map((it) => {
                 const isMp4 = /\.mp4(\?|$)/i.test(it.url);
@@ -1454,8 +1351,8 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
                     url: it.url,
                     synopsis: '',
                     category: activeSenderMode === 'peliculas' || isMp4 ? selectedMovieCat : 'tv',
-                    paisKey,
-                    paisNombre
+                    paisKey: mappedPais,
+                    paisNombre: PAIS_LABELS[mappedPais] || 'Otro'
                 });
             });
             channels = [...mapped, ...channels];
@@ -1463,7 +1360,7 @@ https://stream-gtlc.telecentro.net.ar/hls/telemaxhls/main.m3u8`;
             renderSavedChannelsList();
             playPreviewAt(0);
             emitMqttState(true);
-            showPanelNotice(`${mapped.length} agregados (${paisNombre})`, 2400);
+            showPanelNotice(`${mapped.length} agregados al panel`, 2200);
         }
 
         function emitMqttState(forceAlert = false) {
