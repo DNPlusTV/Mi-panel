@@ -425,12 +425,6 @@
           autoplay
         ></video>
 
-        <div class="dnplus-corner-logo">
-          <span>DNPLUS</span>
-          <span class="tv-accent">TV</span>
-          <span class="sparkle">✦</span>
-        </div>
-
         <div class="touch-shield" onclick="togglePlayPause()"></div>
       </div>
     </div>
@@ -479,7 +473,6 @@
           type="text"
           id="contentUrl"
           class="ctrl-input"
-          value="1EGb8NLe5Xs"
           placeholder="Pegá enlace .mp4, .m3u8, link numérico o ID..."
           required
         />
@@ -511,6 +504,7 @@
 
       <div class="actions-row">
         <button type="submit" class="btn-primary">Guardar y reproducir</button>
+        <button type="button" class="btn-primary" onclick="enviarAEspectadores()">Enviar a espectadores</button>
         <button type="button" class="btn-sec" onclick="guardarSoloLista()">Guardar en lista</button>
         <button type="button" class="btn-sec" onclick="reproducirDirecto()">Probar link ahora</button>
         <button type="button" class="btn-sec" onclick="exportarJson()">Exportar JSON</button>
@@ -1118,7 +1112,7 @@
         if (qTitle) document.getElementById('contentName').value = qTitle;
         cargarVideo(qUrl, qPlat, qTitle);
       } else {
-        cargarVideo(document.getElementById('contentUrl').value, 'auto', 'DNPlus TV');
+        document.getElementById('embedCrop').style.display = 'none';
       }
     });
   </script>
