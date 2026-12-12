@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DNPlus Panel y Reproductor</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -590,7 +591,7 @@
 
     function volverAInicio4() {
       const q = new URLSearchParams(window.location.search);
-      const back = q.get('back') || q.get('return') || 'Inicio_4_linked_2.html';
+      const back = q.get('back') || q.get('return') || 'Inicio_4.html';
       detenerTodo();
       window.location.href = back;
     }
@@ -871,26 +872,106 @@
       renderItems();
     }
 
+    const SYNC_BROKERS_PANEL = [
+      "wss://broker.emqx.io:8084/mqtt",
+      "wss://broker.hivemq.com:8884/mqtt",
+      "wss://test.mosquitto.org:8081/mqtt"
+    ];
+    let panelMqttClient = null;
+
+    function initPanelMqtt() {
+      if (typeof mqtt === "undefined" || panelMqttClient) return;
+      for (const url of SYNC_BROKERS_PANEL) {
+        try {
+          const c = mqtt.connect(url, {
+            clientId: "dnplus_panel_" + Math.random().toString(16).slice(2, 10),
+            clean: true,
+            connectTimeout: 6000,
+            reconnectPeriod: 4000
+          });
+          c.on("connect", () => {
+            panelMqttClient = c;
+            c.subscribe("dnplus/canal5/sync_request");
+            c.subscribe("dnplus/tv/sync_request");
+          });
+          c.on("message", (topic) => {
+            if (topic && topic.includes("sync_request")) {
+              publishSyncPayload(items);
+            }
+          });
+          break;
+        } catch (e) {}
+      }
+    }
+
+    function publishSyncPayload(listData) {
+      const mapped = (Array.isArray(listData) ? listData : []).map((it) => ({
+        title: it.name,
+        category: String(it.category || "General")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, ""),
+        url: it.url,
+        img: it.poster || "",
+        format: it.format || "auto"
+      }));
+      const payloadStr = JSON.stringify({ channels: mapped, updatedAt: Date.now() });
+      try {
+        localStorage.setItem("dnplus_tv_signal", payloadStr);
+        localStorage.setItem("dnplus_live_signal", payloadStr);
+      } catch (e) {}
+      if (panelMqttClient && panelMqttClient.connected) {
+        ["dnplus/tv/playlist", "dnplus/canal5/playlist", "dnplus/emisor/playlist"].forEach((t) => {
+          try { panelMqttClient.publish(t, payloadStr); } catch (e) {}
+        });
+      }
+    }
+
+
+    function enviarAEspectadores() {
+      const currentEntry = buildEntryFromForm();
+      if (currentEntry && !items.some((it) => it.url === currentEntry.url && it.name === currentEntry.name)) {
+        items.unshift(currentEntry);
+      }
+      saveItems();
+      renderItems();
+      const catVal = String((currentEntry && currentEntry.category) || 'General')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+      const livePayload = JSON.stringify({
+        title: (currentEntry && currentEntry.name) || document.getElementById('nowPlayingLabel').textContent.replace(/^●\s*/, ''),
+        category: catVal,
+        url: (currentEntry && currentEntry.url) || document.getElementById('contentUrl').value.trim(),
+        img: (currentEntry && currentEntry.poster) || '',
+        channels: items.map((it) => ({
+          title: it.name,
+          category: String(it.category || 'General')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, ''),
+          url: it.url,
+          img: it.poster || '',
+          format: it.format || 'auto'
+        })),
+        updatedAt: Date.now()
+      });
+      try {
+        localStorage.setItem('dnplus_live_signal', livePayload);
+        localStorage.setItem('dnplus_tv_signal', livePayload);
+      } catch (e) {}
+      if (panelMqttClient && panelMqttClient.connected) {
+        ['dnplus/canal5/live', 'dnplus/tv/live', 'dnplus/emisor/live', 'dnplus/tv/playlist', 'dnplus/canal5/playlist'].forEach((t) => {
+          try { panelMqttClient.publish(t, livePayload); } catch (e) {}
+        });
+      }
+      document.getElementById('statusMsg').textContent = `Enviado a espectadores (${items.length} ítems sincronizados).`;
+    }
+
     function saveItems() {
       try {
-        const jsonStr = JSON.stringify(items);
-        localStorage.setItem(STORAGE_KEY, jsonStr);
-        const mappedChannels = items.map(it => ({
-          title: it.name,
-          category: String(it.category || "General")
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[̀-ͯ]/g, ""),
-          url: it.url,
-          img: it.poster || "",
-          format: it.format || "auto"
-        }));
-        const syncPayload = JSON.stringify({
-          channels: mappedChannels,
-          updatedAt: Date.now()
-        });
-        localStorage.setItem("dnplus_tv_signal", syncPayload);
-        localStorage.setItem("dnplus_live_signal", syncPayload);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        publishSyncPayload(items);
       } catch (e) {}
     }
 
@@ -1026,6 +1107,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initPanelMqtt();
       loadItems();
       const q = new URLSearchParams(window.location.search);
       const qUrl = q.get('url') || q.get('src') || q.get('link') || q.get('id') || '';
